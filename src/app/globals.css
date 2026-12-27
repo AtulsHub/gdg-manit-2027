@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Deep midnight obsidian palette */
+  --color-bg-base: #02040a;
+  --color-bg-surface: #050914;
+  --color-bg-elevated: #0a1020;
+
+  /* Editorial typography colors (WCAG 2.2 AA verified on #02040a) */
+  --color-text-primary: #f5f7fb;
+  --color-text-secondary: #c8d1e0;
+  --color-text-muted: #8a95ab;
+
+  /* Hairlines — restrained, never boxed */
+  --color-rule: rgba(203, 213, 225, 0.12);
+  --color-rule-strong: rgba(203, 213, 225, 0.24);
+
+  /* Signature conference accents */
+  --color-accent-blue: #3b82f6;
+  --color-accent-violet: #8b5cf6;
+  --color-accent-cyan: #22d3ee;
+
+  /* Fonts */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-geist), "Geist", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+
+  /* Motion */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --section-space: clamp(5.5rem, 10vw, 9.5rem);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle organic film-grain texture (zero network request, ultra-low opacity) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 120;
+  padding: 0.75rem 1.25rem;
+  background: #f5f7fb;
+  color: #02040a;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: top 160ms ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid var(--color-accent-cyan);
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-cyan);
+  outline-offset: 3px;
+}
+
+/* Editorial spacing */
+.section-y {
+  padding-top: var(--section-space);
+  padding-bottom: var(--section-space);
+}
+
+/* Expressive focal gradient (used sparingly on AGENTIC AI & key callouts) */
+.text-focal-ai {
+  background-image: linear-gradient(
+    105deg,
+    #60a5fa 0%,
+    #a78bfa 48%,
+    #22d3ee 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle horizontal rule utility */
+.editorial-rule {
+  border-color: var(--color-rule);
+}
+
+/* Clean editorial link underline animation */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.35);
+  transform-origin: left;
+  opacity: 0.55;
+  transition: transform 280ms var(--ease-out-expo), opacity 280ms ease;
+}
+
+.link-underline:hover::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Subtle SVG path flow */
+@keyframes flow-stroke {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-flow-stroke {
+  animation: flow-stroke 3.2s linear infinite;
+}
+
+/* Subtle organic ambient breathing light */
+@keyframes light-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate3d(0, -14px, 0) scale(1.06);
+  }
+}
+
+.animate-light-breathe {
+  animation: light-breathe 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Keep glass-surface class available for /admin console compatibility */
+.glass-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 19, 36, 0.78) 0%,
+    rgba(5, 9, 20, 0.85) 100%
+  );
+  border: 1px solid rgba(203, 213, 225, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-flow-stroke,
+  .animate-light-breathe {
+    animation: none !important;
+  }
+}
