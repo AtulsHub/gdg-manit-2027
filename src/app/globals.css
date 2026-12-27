@@ -15,10 +15,13 @@
   --color-rule: rgba(203, 213, 225, 0.12);
   --color-rule-strong: rgba(203, 213, 225, 0.24);
 
-  /* Signature conference accents */
-  --color-accent-blue: #3b82f6;
-  --color-accent-violet: #8b5cf6;
-  --color-accent-cyan: #22d3ee;
+  /* Signature GDG conference accents */
+  --color-accent-blue: #4285f4;
+  --color-accent-red: #ea4335;
+  --color-accent-yellow: #fbbc05;
+  --color-accent-green: #34a853;
+  --color-accent-violet: #669df6;
+  --color-accent-cyan: #4285f4;
 
   /* Fonts */
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
@@ -106,13 +109,14 @@ h6 {
   padding-bottom: var(--section-space);
 }
 
-/* Expressive focal gradient (used sparingly on AGENTIC AI & key callouts) */
+/* Expressive GDG focal gradient (Blue → Green → Yellow hint) */
 .text-focal-ai {
   background-image: linear-gradient(
-    105deg,
-    #60a5fa 0%,
-    #a78bfa 48%,
-    #22d3ee 100%
+    102deg,
+    #4285f4 0%,
+    #669df6 32%,
+    #34a853 68%,
+    #fbbc05 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -202,7 +206,46 @@ h6 {
   }
 
   .animate-flow-stroke,
-  .animate-light-breathe {
+  .animate-light-breathe,
+  .mascot-wave-arm,
+  .mascot-eye-blink,
+  .mascot-antenna-tilt {
     animation: none !important;
   }
+}
+
+/* Floating GDG mascot micro-actions */
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  50% { transform: rotate(6deg); }
+  75% { transform: rotate(-10deg); }
+}
+
+@keyframes mascot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97% { transform: scaleY(0.14); }
+}
+
+@keyframes mascot-antenna {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.mascot-wave-arm {
+  transform-box: fill-box;
+  transform-origin: 85% 90%;
+  animation: mascot-wave 2.4s ease-in-out infinite;
+}
+
+.mascot-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 4.6s ease-in-out infinite;
+}
+
+.mascot-antenna-tilt {
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+  animation: mascot-antenna 1.8s ease-in-out infinite;
 }

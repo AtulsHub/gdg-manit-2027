@@ -1,0 +1,364 @@
+{
+  "event": {
+    "title": "Build the Future with Agentic AI",
+    "subtitle": "From AI Models to Autonomous Agents",
+    "description": "Explore the next evolution of artificial intelligence. Learn how intelligent AI agents reason, plan, use tools, and execute real-world tasks through hands-on learning and live demonstrations.",
+    "badgeText": "GDG Community Workshop",
+    "communityName": "GDG on Campus — MANIT",
+    "collegeName": "MANIT Bhopal",
+    "collegeShortName": "MANIT",
+    "gdgLogoPublicId": null,
+    "gdgLogoAlt": "Official GDG logo placeholder",
+    "isGdgLogoConfirmed": false,
+    "startDate": null,
+    "endDate": null,
+    "registrationDeadline": null,
+    "timezone": "Asia/Kolkata",
+    "registrationStatus": "full",
+    "unstopUrl": null,
+    "fee": null,
+    "seats": null,
+    "venue": {
+      "name": null,
+      "address": null,
+      "city": null,
+      "mapUrl": null,
+      "accessibilityNotes": null
+    },
+    "contact": {
+      "email": null,
+      "organisers": [],
+      "socials": {
+        "instagram": null,
+        "linkedin": null,
+        "discord": null,
+        "whatsapp": null,
+        "github": null,
+        "website": null
+      }
+    },
+    "prerequisites": "Basic programming knowledge is helpful. No prior experience building AI agents is required.",
+    "beforeYouCome": [
+      {
+        "id": "laptop",
+        "category": "hardware",
+        "title": "Laptop & Charger",
+        "detail": null,
+        "isConfirmed": false
+      },
+      {
+        "id": "software",
+        "category": "software",
+        "title": "Development Environment & Runtime",
+        "detail": null,
+        "isConfirmed": false
+      },
+      {
+        "id": "accounts",
+        "category": "accounts",
+        "title": "Required Developer Accounts",
+        "detail": null,
+        "isConfirmed": false
+      },
+      {
+        "id": "api-keys",
+        "category": "api-keys",
+        "title": "LLM / Tool API Keys",
+        "detail": null,
+        "isConfirmed": false
+      }
+    ],
+    "postEvent": {
+      "slidesUrl": null,
+      "repoUrl": null,
+      "recordingUrl": null
+    },
+    "legal": {
+      "copyrightHolder": "GDG on Campus — MANIT",
+      "disclaimer": "GDG on Campus is an independent student developer community. This event is not officially run, organized, or endorsed by Google LLC."
+    }
+  },
+  "topics": {
+    "isConfirmedSyllabus": false,
+    "note": "Proposed syllabus — final modules and pacing will be confirmed ahead of the workshop.",
+    "items": [
+      {
+        "id": "ai-agents",
+        "order": 1,
+        "title": "Introduction to AI Agents",
+        "phase": "Foundations",
+        "summary": "How autonomous agents differ from single-turn chat models across goals, agency, and feedback loops.",
+        "tags": [
+          "Agency",
+          "Mental Model"
+        ]
+      },
+      {
+        "id": "llms-architectures",
+        "order": 2,
+        "title": "LLMs & Agent Architectures",
+        "phase": "Foundations",
+        "summary": "Core building blocks: model reasoning engine, system instructions, tool registries, state, and orchestration loops.",
+        "tags": [
+          "ReAct",
+          "Architecture"
+        ]
+      },
+      {
+        "id": "prompting-structured",
+        "order": 3,
+        "title": "Prompting & Structured Outputs",
+        "phase": "Foundations",
+        "summary": "Designing reliable instructions and typed JSON schemas so agent outputs can drive downstream code safely.",
+        "tags": [
+          "Schemas",
+          "Reliability"
+        ]
+      },
+      {
+        "id": "tool-calling",
+        "order": 4,
+        "title": "Tool Calling & Function Execution",
+        "phase": "Core Mechanics",
+        "summary": "Connecting models to APIs, search, calculators, and code execution with clear contracts and validation.",
+        "tags": [
+          "APIs",
+          "Validation"
+        ]
+      },
+      {
+        "id": "memory-context",
+        "order": 5,
+        "title": "Memory & Context Management",
+        "phase": "Core Mechanics",
+        "summary": "Handling short-term scratchpads, conversation state, and long-term retrieval without overflowing context windows.",
+        "tags": [
+          "State",
+          "Context"
+        ]
+      },
+      {
+        "id": "planning-reasoning",
+        "order": 6,
+        "title": "Planning & Reasoning",
+        "phase": "Core Mechanics",
+        "summary": "Task decomposition, step verification, self-reflection, and recovering gracefully when tool calls fail.",
+        "tags": [
+          "Planning",
+          "Reflection"
+        ]
+      },
+      {
+        "id": "agentic-workflows",
+        "order": 7,
+        "title": "Agentic Workflows",
+        "phase": "Orchestration",
+        "summary": "Combining deterministic control flow with LLM decision nodes for predictable routing, retries, and guardrails.",
+        "tags": [
+          "Routing",
+          "Guardrails"
+        ]
+      },
+      {
+        "id": "langgraph",
+        "order": 8,
+        "title": "LangGraph & Stateful Graphs",
+        "phase": "Orchestration",
+        "summary": "Modeling cyclical multi-step agents as explicit graphs with typed state, checkpoints, and human-in-the-loop pauses.",
+        "tags": [
+          "Graphs",
+          "Checkpoints"
+        ]
+      },
+      {
+        "id": "rag",
+        "order": 9,
+        "title": "Agentic RAG",
+        "phase": "Orchestration",
+        "summary": "Grounding agents in external documents with query rewriting, hybrid retrieval, and relevance checks.",
+        "tags": [
+          "Retrieval",
+          "Grounding"
+        ]
+      },
+      {
+        "id": "multi-agent",
+        "order": 10,
+        "title": "Multi-Agent Systems",
+        "phase": "Production",
+        "summary": "Coordinating specialized roles such as planners, researchers, coders, and reviewers across shared workflows.",
+        "tags": [
+          "Collaboration",
+          "Handoffs"
+        ]
+      },
+      {
+        "id": "building-deployment",
+        "order": 11,
+        "title": "Building, Evaluation & Deployment",
+        "phase": "Production",
+        "summary": "Tracing agent runs, evaluating task completion, controlling latency and token cost, and shipping safely.",
+        "tags": [
+          "Eval",
+          "Observability"
+        ]
+      },
+      {
+        "id": "use-cases",
+        "order": 12,
+        "title": "Real-World Use Cases",
+        "phase": "Production",
+        "summary": "Applying agentic patterns to software engineering, research automation, campus projects, and operations.",
+        "tags": [
+          "Impact",
+          "Shipping"
+        ]
+      }
+    ]
+  },
+  "schedule": [
+    {
+      "id": "welcome",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Welcome & Check-In",
+      "description": "Opening remarks, community introduction, workshop goals, and environment sanity check.",
+      "speaker": null,
+      "type": "opening"
+    },
+    {
+      "id": "intro-agentic",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Introduction to Agentic AI",
+      "description": "Why autonomous agents matter, where they outperform standard prompting, and real-world expectations.",
+      "speaker": null,
+      "type": "talk"
+    },
+    {
+      "id": "architecture",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Agent Architectures & Reasoning Loops",
+      "description": "Breaking down goal framing, reasoning, planning, memory, and feedback-driven execution.",
+      "speaker": null,
+      "type": "architecture"
+    },
+    {
+      "id": "tools-orchestration",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Tools, RAG & Workflow Orchestration",
+      "description": "Connecting models to external tools, structured outputs, retrieval, and stateful graphs.",
+      "speaker": null,
+      "type": "orchestration"
+    },
+    {
+      "id": "live-demo",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Live Agent Build Demonstration",
+      "description": "Step-by-step walkthrough building and tracing an autonomous agent from scratch.",
+      "speaker": null,
+      "type": "demo"
+    },
+    {
+      "id": "hands-on",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Guided Hands-On Lab",
+      "description": "Build and experiment with your own tool-using AI agent workflow with mentor support.",
+      "speaker": null,
+      "type": "hands-on"
+    },
+    {
+      "id": "showcase",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Participant Showcase & Feedback",
+      "description": "Demo working prototypes, share learnings, and discuss next steps for campus and open-source projects.",
+      "speaker": null,
+      "type": "showcase"
+    },
+    {
+      "id": "qa",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Open Q&A & Mentorship",
+      "description": "Answers on agent architecture, careers in AI engineering, evaluation, and project ideas.",
+      "speaker": null,
+      "type": "qa"
+    },
+    {
+      "id": "closing",
+      "startTime": null,
+      "endTime": null,
+      "timeLabel": null,
+      "title": "Closing Remarks & Networking",
+      "description": "Wrap-up, resource sharing, community links, and post-workshop collaboration.",
+      "speaker": null,
+      "type": "closing"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "what-is-agentic-ai",
+      "question": "What is Agentic AI?",
+      "answer": "Agentic AI refers to AI systems that go beyond single-turn prompt-and-response chat. Given a goal, an agent can reason, plan steps, invoke external tools or APIs, inspect results, and adapt its next action until the task is complete."
+    },
+    {
+      "id": "who-can-attend",
+      "question": "Who can attend this workshop?",
+      "answer": "College students (BTech, BCA, MCA, CS, and related branches), developers, AI enthusiasts, and curious beginners interested in learning how autonomous AI systems are built."
+    },
+    {
+      "id": "prior-knowledge",
+      "question": "What prior knowledge is required?",
+      "answer": "Basic programming knowledge is helpful. No prior experience building AI agents is required."
+    },
+    {
+      "id": "beginner-friendly",
+      "question": "Is this workshop suitable for beginners?",
+      "answer": "Yes. We start with core foundations and mental models before gradually moving into live demos, tool calling, orchestration, and guided hands-on experimentation."
+    },
+    {
+      "id": "hands-on",
+      "question": "Will there be hands-on work?",
+      "answer": "Yes. The proposed format includes live demonstrations alongside a guided hands-on lab where participants can experiment with agent workflows and get mentor support."
+    },
+    {
+      "id": "fee",
+      "question": "Is there a registration fee?",
+      "answer": null
+    },
+    {
+      "id": "certificates",
+      "question": "Will participants receive certificates?",
+      "answer": null
+    },
+    {
+      "id": "what-to-bring",
+      "question": "What should I bring to the workshop?",
+      "answer": null
+    },
+    {
+      "id": "venue",
+      "question": "Where is the venue?",
+      "answer": null
+    },
+    {
+      "id": "contact",
+      "question": "How can I contact the organizers?",
+      "answer": null
+    }
+  ],
+  "updatedAt": "2026-12-27T09:51:32.003Z"
+}

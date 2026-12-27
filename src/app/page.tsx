@@ -1,14 +1,11 @@
 import {
-  eventConfig,
-  faqsConfig,
   mediaConfig,
   navigationConfig,
   projectsConfig,
-  scheduleConfig,
   speakersConfig,
   sponsorsConfig,
-  topicsConfig,
 } from "@/config";
+import { getLiveCmsBundle } from "@/lib/cms-store";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Navbar } from "@/components/sections/Navbar";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -28,31 +25,37 @@ import { GallerySection } from "@/components/sections/GallerySection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { VenueContactSection } from "@/components/sections/VenueContactSection";
 import { Footer } from "@/components/sections/Footer";
+import { FloatingMascot } from "@/components/mascot/FloatingMascot";
+
+export const dynamic = "force-dynamic";
 
 export default function HomePage() {
+  const cms = getLiveCmsBundle();
+
   return (
     <>
       <ScrollProgress />
-      <Navbar event={eventConfig} items={navigationConfig} />
+      <Navbar event={cms.event} items={navigationConfig} />
       <main id="main-content">
-        <HeroSection event={eventConfig} />
-        <CountdownSection event={eventConfig} />
+        <HeroSection event={cms.event} />
+        <CountdownSection event={cms.event} />
         <AboutSection />
         <WhyAttendSection />
-        <LearningJourneySection topics={topicsConfig} />
+        <LearningJourneySection topics={cms.topics} />
         <WorkshopExperienceSection />
         <ProjectsSection projects={projectsConfig} />
         <SpeakersSection speakers={speakersConfig} />
-        <ScheduleSection items={scheduleConfig} />
-        <WhoShouldAttendSection prerequisites={eventConfig.prerequisites} />
-        <BeforeYouComeSection items={eventConfig.beforeYouCome} />
-        <RegistrationSection event={eventConfig} />
+        <ScheduleSection items={cms.schedule} />
+        <WhoShouldAttendSection prerequisites={cms.event.prerequisites} />
+        <BeforeYouComeSection items={cms.event.beforeYouCome} />
+        <RegistrationSection event={cms.event} />
         <SponsorsSection sponsors={sponsorsConfig} />
         <GallerySection photos={mediaConfig.gallery} />
-        <FaqSection items={faqsConfig} />
-        <VenueContactSection event={eventConfig} />
+        <FaqSection items={cms.faqs} />
+        <VenueContactSection event={cms.event} />
       </main>
-      <Footer event={eventConfig} navigation={navigationConfig} />
+      <Footer event={cms.event} navigation={navigationConfig} />
+      <FloatingMascot />
     </>
   );
 }

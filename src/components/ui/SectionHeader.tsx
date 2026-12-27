@@ -34,7 +34,13 @@ export function SectionHeader({
           align === "center" && "justify-center",
         )}
       >
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.26em] text-cyan-300/90">
+        <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.26em] text-[#8ab4f8]">
+          <span className="inline-flex gap-1" aria-hidden="true">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4285F4]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#EA4335]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FBBC05]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#34A853]" />
+          </span>
           {eyebrow}
         </span>
         {badge ? (

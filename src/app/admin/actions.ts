@@ -1,11 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
-  clearAdminSessionCookie,
-  isAdminPasswordConfigured,
+  checkLoginRateLimit,
+  clearLoginRateLimit,
+  isAdminEnvConfigured,
+  recordFailedLoginAttempt,
+  revokeAndClearAdminSession,
   setAdminSessionCookie,
   verifyAdminPassword,
+  verifySameOrigin,
 } from "@/lib/admin-auth";
 
 export interface AdminLoginState {
@@ -16,9 +20,23 @@ export async function loginAdmin(
   _prevState: AdminLoginState,
   formData: FormData,
 ): Promise<AdminLoginState> {
-  if (!isAdminPasswordConfigured()) {
+  const sameOrigin = await verifySameOrigin();
+  if (!sameOrigin) {
+    return { error: "Invalid request origin. Please reload and try again." };
+  }
+
+  const env = isAdminEnvConfigured();
+  if (!env.ready) {
     return {
-      error: "ADMIN_PASSWORD is not configured in environment variables.",
+      error:
+        "Server admin credentials are not fully configured. Set ADMIN_PASSWORD and SESSION_SECRET (min 16 chars) in environment variables.",
+    };
+  }
+
+  const limit = await checkLoginRateLimit();
+  if (!limit.allowed) {
+    return {
+      error: `Too many failed login attempts. Please try again in ${limit.retryAfterMinutes} minute${limit.retryAfterMinutes === 1 ? "" : "s"}.`,
     };
   }
 
@@ -28,15 +46,24 @@ export async function loginAdmin(
   }
 
   if (!verifyAdminPassword(password)) {
+    await recordFailedLoginAttempt();
     return { error: "Incorrect password. Please try again." };
   }
 
-  await setAdminSessionCookie();
-  revalidatePath("/admin");
-  return { error: null };
+  await clearLoginRateLimit();
+  const ok = await setAdminSessionCookie();
+  if (!ok) {
+    return { error: "Unable to create session. Please check server config." };
+  }
+
+  redirect("/admin/dashboard");
 }
 
 export async function logoutAdmin(): Promise<void> {
-  await clearAdminSessionCookie();
-  revalidatePath("/admin");
+  const sameOrigin = await verifySameOrigin();
+  if (!sameOrigin) {
+    return;
+  }
+  await revokeAndClearAdminSession();
+  redirect("/admin/login");
 }
