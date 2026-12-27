@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import {
   CheckCircle2,
   Download,
@@ -15,7 +15,6 @@ import type {
   ScheduleItem,
   TopicItem,
 } from "@/config/schema";
-import { resetCmsContent, saveCmsContent } from "@/app/admin/cms-actions";
 
 type TabId = "event" | "venue" | "topics" | "schedule" | "faqs";
 
@@ -58,27 +57,55 @@ export function CmsEditor({ initial }: { initial: CmsContentBundle }) {
         }
       : null,
   );
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setStatusMsg(null);
-    startTransition(async () => {
-      const result = await saveCmsContent({ event, topics, schedule, faqs });
-      setStatusMsg({ ok: result.ok, text: result.message });
-    });
+    setIsPending(true);
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event, topics, schedule, faqs }),
+      });
+      const result = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+      };
+      setStatusMsg({
+        ok: Boolean(res.ok && result.ok),
+        text: result.message ?? "Could not save changes.",
+      });
+    } catch {
+      setStatusMsg({ ok: false, text: "Network error while saving." });
+    } finally {
+      setIsPending(false);
+    }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (!window.confirm("Reset all CMS edits back to default src/config files?")) {
       return;
     }
-    startTransition(async () => {
-      const result = await resetCmsContent();
-      setStatusMsg({ ok: result.ok, text: result.message });
-      if (result.ok) {
+    setIsPending(true);
+    try {
+      const res = await fetch("/api/admin/cms", { method: "DELETE" });
+      const result = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+      };
+      setStatusMsg({
+        ok: Boolean(res.ok && result.ok),
+        text: result.message ?? "Could not reset overrides.",
+      });
+      if (res.ok && result.ok) {
         window.location.reload();
       }
-    });
+    } catch {
+      setStatusMsg({ ok: false, text: "Network error while resetting." });
+    } finally {
+      setIsPending(false);
+    }
   };
 
   const handleExport = () => {

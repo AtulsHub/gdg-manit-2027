@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getLiveCmsBundle } from "@/lib/cms-store";
-import { logoutAdmin } from "@/app/admin/actions";
+import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
 import { CmsEditor } from "@/components/admin/CmsEditor";
 import { GoogleDots } from "@/components/ui/BrandIcons";
 
@@ -59,15 +59,7 @@ export default async function AdminDashboardPage() {
             >
               View Live Site
             </Link>
-            <form action={logoutAdmin}>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 text-sm font-medium text-rose-200 transition hover:bg-rose-500/20"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Sign Out
-              </button>
-            </form>
+            <AdminLogoutButton />
           </div>
         </header>
 

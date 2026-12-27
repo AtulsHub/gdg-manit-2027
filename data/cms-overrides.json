@@ -14,7 +14,7 @@
     "endDate": null,
     "registrationDeadline": null,
     "timezone": "Asia/Kolkata",
-    "registrationStatus": "full",
+    "registrationStatus": "soon",
     "unstopUrl": null,
     "fee": null,
     "seats": null,
@@ -360,5 +360,5 @@
       "answer": null
     }
   ],
-  "updatedAt": "2026-12-27T09:51:32.003Z"
+  "updatedAt": "2026-12-27T10:23:05.299Z"
 }

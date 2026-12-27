@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { loginAdmin, type AdminLoginState } from "@/app/admin/actions";
-
-const INITIAL_STATE: AdminLoginState = { error: null };
 
 export function AdminLoginForm({
   configured,
@@ -16,8 +14,42 @@ export function AdminLoginForm({
   missingPassword?: boolean;
   missingSecret?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(loginAdmin, INITIAL_STATE);
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!configured || pending) return;
+    setError(null);
+    setPending(true);
+
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? "Incorrect password. Please try again.");
+        setPending(false);
+        return;
+      }
+
+      router.push("/admin/dashboard");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+      setPending(false);
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-md">
@@ -51,7 +83,7 @@ export function AdminLoginForm({
           </div>
         ) : null}
 
-        <form action={formAction} className="mt-7 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
           <div>
             <label
               htmlFor="admin-password"
@@ -71,6 +103,8 @@ export function AdminLoginForm({
                 autoComplete="current-password"
                 autoFocus
                 required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 disabled={!configured || pending}
                 placeholder="Enter admin password"
                 className="h-12 w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pr-12 pl-10 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 disabled:opacity-50"
@@ -90,12 +124,12 @@ export function AdminLoginForm({
             </div>
           </div>
 
-          {state.error ? (
+          {error ? (
             <p
               role="alert"
               className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200"
             >
-              {state.error}
+              {error}
             </p>
           ) : null}
 
