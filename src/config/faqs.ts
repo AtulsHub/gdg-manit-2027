@@ -15,7 +15,7 @@ export const faqsData: FaqItem[] = [
     id: "who-can-attend",
     question: "Who can attend this workshop?",
     answer:
-      "College students (BTech, BCA, MCA, CS, and related branches), developers, AI enthusiasts, and curious beginners interested in learning how autonomous AI systems are built.",
+      "Open to all! Including MBA, B.Tech, M.Tech students, developers, AI enthusiasts, and external participants. Our participation target is 300+ attendees.",
   },
   {
     id: "prior-knowledge",
@@ -53,7 +53,8 @@ export const faqsData: FaqItem[] = [
   {
     id: "venue",
     question: "Where is the venue?",
-    answer: null,
+    answer:
+      "MANIT Bhopal (subject to final approval). Exact auditorium/hall details will be announced soon.",
   },
   {
     id: "contact",

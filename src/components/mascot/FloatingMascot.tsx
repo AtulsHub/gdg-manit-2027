@@ -50,7 +50,7 @@ const FORMS: Record<MascotForm, FormMeta> = {
 const FORM_ORDER: MascotForm[] = ["wave", "think", "coding", "jumping"];
 
 const SECTION_LINES: Array<{ id: string; text: string; form: MascotForm }> = [
-  { id: "top", text: "Hi there! Welcome to the GDG MANIT Agentic AI Workshop!", form: "wave" },
+  { id: "top", text: "Hi there! Welcome to GENX 2027 — The Next Era of AI!", form: "wave" },
   { id: "about", text: "Agents don't just chat — they reason & act!", form: "think" },
   { id: "why-attend", text: "8 great reasons to build with us!", form: "jumping" },
   { id: "journey", text: "12 modules — scroll sideways to explore!", form: "coding" },

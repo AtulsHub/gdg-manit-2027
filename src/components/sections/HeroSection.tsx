@@ -54,10 +54,10 @@ export function HeroSection({ event }: { event: EventConfig }) {
           </div>
 
           {/* Expressive, balanced editorial headline */}
-          <h1 className="mt-7 font-display text-[clamp(2.85rem,7.2vw,6.1rem)] leading-[0.98] font-semibold tracking-[-0.04em] text-[var(--color-text-primary)]">
-            <span className="block">BUILD THE FUTURE</span>
+          <h1 className="mt-7 font-display text-[clamp(2.75rem,6.8vw,5.75rem)] leading-[0.98] font-semibold tracking-[-0.04em] text-[var(--color-text-primary)]">
+            <span className="block">GENX 2027</span>
             <span className="mt-1 block">
-              WITH <span className="text-focal-ai">AGENTIC AI</span>
+              <span className="text-focal-ai">THE NEXT ERA OF AI</span>
             </span>
           </h1>
 

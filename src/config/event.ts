@@ -3,32 +3,32 @@ import type { EventConfig } from "./schema";
 /**
  * Single source of truth for event details.
  * Keep unknown values as `null` or `[]` so the UI renders honest TBA / empty states.
- * Dates MUST use ISO 8601 format with an explicit offset (e.g. "2027-02-20T10:00:00+05:30").
+ * Dates MUST use ISO 8601 format with an explicit offset (e.g. "2027-01-16T12:00:00+05:30").
  */
 export const eventData: EventConfig = {
-  title: "Build the Future with Agentic AI",
-  subtitle: "From AI Models to Autonomous Agents",
+  title: "GENX 2027 – The Next Era of AI",
+  subtitle: "Think. Build. Automate.",
   description:
-    "Explore the next evolution of artificial intelligence. Learn how intelligent AI agents reason, plan, use tools, and execute real-world tasks through hands-on learning and live demonstrations.",
-  badgeText: "GDG Community Workshop",
-  communityName: "GDG on Campus — MANIT",
+    "GENX 2027 is an AI- and technology-focused event bringing together students, developers, and technology enthusiasts for learning, innovation, and networking. Tentative duration: 3–4 hours (12:00 PM IST onwards).",
+  badgeText: "DataBiz × GDG Bhopal",
+  communityName: "DataBiz × GDG Bhopal",
   collegeName: "MANIT Bhopal",
   collegeShortName: "MANIT",
   gdgLogoPublicId: null,
   gdgLogoAlt: "Official GDG logo placeholder",
   isGdgLogoConfirmed: false,
-  startDate: null,
-  endDate: null,
+  startDate: "2027-01-16T12:00:00+05:30",
+  endDate: "2027-01-16T16:00:00+05:30",
   registrationDeadline: null,
   timezone: "Asia/Kolkata",
   registrationStatus: "soon",
   unstopUrl: null,
   fee: null,
-  seats: null,
+  seats: 300,
   venue: {
-    name: null,
-    address: null,
-    city: null,
+    name: "MANIT Bhopal (subject to approval)",
+    address: "Maulana Azad National Institute of Technology",
+    city: "Bhopal",
     mapUrl: null,
     accessibilityNotes: null,
   },
@@ -45,7 +45,7 @@ export const eventData: EventConfig = {
     },
   },
   prerequisites:
-    "Basic programming knowledge is helpful. No prior experience building AI agents is required.",
+    "Open to all — including MBA, B.Tech, M.Tech students and external participants. Basic curiosity about AI is all you need.",
   beforeYouCome: [
     {
       id: "laptop",
@@ -82,8 +82,8 @@ export const eventData: EventConfig = {
     recordingUrl: null,
   },
   legal: {
-    copyrightHolder: "GDG on Campus — MANIT",
+    copyrightHolder: "DataBiz × GDG Bhopal",
     disclaimer:
-      "GDG on Campus is an independent student developer community. This event is not officially run, organized, or endorsed by Google LLC.",
+      "GDG Bhopal is an independent developer community collaborating with DataBiz for GENX 2027. This event is not officially run, organized, or endorsed by Google LLC.",
   },
 };
