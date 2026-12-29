@@ -38,6 +38,10 @@ export const eventData: EventConfig = {
       lat: 23.216644,
       lng: 77.40933,
     },
+    mainGateCoordinates: {
+      lat: 23.220933,
+      lng: 77.404044,
+    },
   },
   contact: {
     email: null,

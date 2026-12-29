@@ -265,6 +265,118 @@ h6 {
   animation: map-mascot-wave 850ms ease-in-out 1;
 }
 
+/* The Agent Run (CHECK stage effects — CSS only, GPU transform/opacity) */
+@keyframes agent-pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.85);
+  }
+  52% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  72% {
+    transform: translateY(-12px) scale(0.96, 1.04);
+  }
+  88% {
+    transform: translateY(0) scale(1.02, 0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes agent-ripple-ring {
+  0% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.4);
+  }
+}
+
+@keyframes agent-confetti-pop {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--cf-x, 0px), var(--cf-y, 120px), 0) rotate(var(--cf-r, 420deg)) scale(0.8);
+  }
+}
+
+@keyframes agent-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.agent-pin-drop {
+  animation: agent-pin-drop 650ms var(--ease-poster) 1 both;
+}
+
+.agent-ripple-ring {
+  animation: agent-ripple-ring 1150ms var(--ease-poster) 1 forwards;
+}
+
+.agent-ripple-ring-delay {
+  animation: agent-ripple-ring 1150ms var(--ease-poster) 220ms 1 forwards;
+}
+
+.agent-confetti-piece {
+  animation: agent-confetti-pop 1400ms cubic-bezier(0.18, 0.85, 0.3, 1) 1 forwards;
+  will-change: transform, opacity;
+}
+
+.agent-caret {
+  animation: agent-caret-blink 750ms steps(1) infinite;
+}
+
+/* Checkpoint animations (no flashing) */
+@keyframes agent-caution-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 208, 0, 0.72);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(255, 208, 0, 0);
+    transform: scale(1.12);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 208, 0, 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes agent-landmark-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 168, 89, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 16px 8px rgba(0, 168, 89, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 168, 89, 0);
+  }
+}
+
+.agent-caution-pulse-twice {
+  animation: agent-caution-pulse 800ms ease-out 2;
+}
+
+.agent-landmark-glow-once {
+  animation: agent-landmark-glow 1400ms ease-out 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -276,11 +388,20 @@ h6 {
   .map-overlay-enter,
   .venue-pin-pulse,
   .map-bubble-enter,
-  .map-mascot-wave {
+  .map-mascot-wave,
+  .agent-pin-drop,
+  .agent-ripple-ring,
+  .agent-ripple-ring-delay,
+  .agent-confetti-piece,
+  .agent-caret,
+  .agent-caution-pulse-twice,
+  .agent-landmark-glow-once {
     animation: none !important;
   }
 
-  .venue-pin-pulse {
+  .venue-pin-pulse,
+  .agent-ripple-ring,
+  .agent-ripple-ring-delay {
     opacity: 0 !important;
   }
 }

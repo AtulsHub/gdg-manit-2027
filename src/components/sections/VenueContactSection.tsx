@@ -1,8 +1,8 @@
 import type { EventConfig } from "@/config/schema";
 import {
-  FindYourWayActions,
+  AgentRunActions,
   GOOGLE_MAPS_DIRECTIONS_URL,
-} from "@/components/venue/FindYourWayActions";
+} from "@/components/venue/AgentRunActions";
 
 const DEFAULT_COORDINATES = {
   lat: 23.216644,
@@ -50,9 +50,6 @@ export function VenueContactSection({ event }: { event: EventConfig }) {
             <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {venueName}
             </h2>
-            <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#E6392E]">
-              Subject to approval
-            </p>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#262924]">
               {venueAddress}
             </p>
@@ -63,12 +60,13 @@ export function VenueContactSection({ event }: { event: EventConfig }) {
               Hall not yet announced.
             </p>
 
-            <FindYourWayActions
+            <AgentRunActions
               venueName={venueName}
               venueAddress={venueAddress}
               dateTimeLabel="16 January 2027, 12:00 PM to 4:00 PM IST"
               directionsUrl={directionsUrl}
               coordinates={coordinates}
+              mainGateCoordinates={event.venue.mainGateCoordinates ?? null}
             />
           </div>
 

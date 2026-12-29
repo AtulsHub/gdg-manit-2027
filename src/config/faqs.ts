@@ -30,7 +30,7 @@ export const faqsData: FaqItem[] = [
     id: "where",
     question: "Where is it?",
     answer:
-      "MANIT Bhopal, subject to approval. The exact hall will be announced.",
+      "MANIT Bhopal. The exact hall will be announced.",
   },
   {
     id: "fee",

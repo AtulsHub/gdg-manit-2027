@@ -70,6 +70,13 @@ export const eventSchema = z
         })
         .nullable()
         .optional(),
+      mainGateCoordinates: z
+        .object({
+          lat: z.number().min(-90).max(90),
+          lng: z.number().min(-180).max(180),
+        })
+        .nullable()
+        .optional(),
     }),
     contact: z.object({
       email: z.string().email().nullable(),

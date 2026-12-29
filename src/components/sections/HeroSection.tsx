@@ -1,9 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, CalendarPlus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CalendarPlus, Download, MapPin } from "lucide-react";
 import type { EventConfig } from "@/config/schema";
-import { buildGoogleCalendarUrl, formatDateRangeIST } from "@/lib/date";
+import { buildGoogleCalendarUrl, buildIcsContent, formatDateRangeIST } from "@/lib/date";
 import { getDerivedRegistration } from "@/lib/registration";
 
 function getCircleDateLabel(iso: string | null): string {
@@ -26,17 +26,40 @@ export function HeroSection({ event }: { event: EventConfig }) {
   const reg = getDerivedRegistration(event);
   const venueLabel = event.venue.name ?? "MANIT Bhopal";
 
+  const calendarLocation = [event.venue.name, event.venue.address, event.venue.city]
+    .filter(Boolean)
+    .join(", ");
+  const calendarTitle = `${event.title} — ${event.communityName}`;
+
   const googleCalendarUrl = event.startDate
     ? buildGoogleCalendarUrl({
-        title: `${event.title} — ${event.communityName}`,
+        title: calendarTitle,
         description: event.description,
         startDate: event.startDate,
         endDate: event.endDate,
-        location: [event.venue.name, event.venue.address, event.venue.city]
-          .filter(Boolean)
-          .join(", "),
+        location: calendarLocation,
       })
     : null;
+
+  const handleDownloadIcs = () => {
+    if (!event.startDate) return;
+    const ics = buildIcsContent({
+      title: calendarTitle,
+      description: event.description,
+      startDate: event.startDate,
+      endDate: event.endDate,
+      location: calendarLocation,
+    });
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "genx-2027.ics";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <section
@@ -51,7 +74,13 @@ export function HeroSection({ event }: { event: EventConfig }) {
             {event.communityName}
           </span>
           <span>{formattedRange ?? "Date to be announced"}</span>
-          <span className="hidden sm:inline">{venueLabel} (subject to approval)</span>
+          <a
+            href="#contact"
+            className="hidden items-center gap-1 font-semibold text-[#111210] underline decoration-[#1A4BFF]/60 underline-offset-4 transition hover:text-[#1A4BFF] sm:inline-flex"
+          >
+            <MapPin className="h-3.5 w-3.5 text-[#E6392E]" aria-hidden="true" />
+            {venueLabel}
+          </a>
         </div>
       </div>
 
@@ -139,15 +168,25 @@ export function HeroSection({ event }: { event: EventConfig }) {
             </div>
 
             {googleCalendarUrl ? (
-              <a
-                href={googleCalendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold text-[#1A4BFF] underline underline-offset-4 transition hover:text-[#111210]"
-              >
-                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add to Calendar
-              </a>
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href={googleCalendarUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold text-[#1A4BFF] underline underline-offset-4 transition hover:text-[#111210]"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Google Calendar
+                </a>
+                <button
+                  type="button"
+                  onClick={handleDownloadIcs}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-[#111210] underline underline-offset-4 transition hover:text-[#1A4BFF]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download .ics
+                </button>
+              </div>
             ) : null}
           </motion.div>
         </div>
@@ -237,7 +276,13 @@ export function HeroSection({ event }: { event: EventConfig }) {
               Venue
             </dt>
             <dd className="mt-1 font-display text-sm font-bold text-[#111210]">
-              {venueLabel}
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1 underline decoration-[#1A4BFF]/60 underline-offset-4 transition hover:text-[#1A4BFF]"
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E6392E]" aria-hidden="true" />
+                <span>{venueLabel}</span>
+              </a>
             </dd>
           </div>
         </div>

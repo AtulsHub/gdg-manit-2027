@@ -72,7 +72,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>Saturday, 16 January 2027 · 12:00 PM – 4:00 PM IST</span>
-          <span>MANIT Bhopal (subject to approval)</span>
+          <span>MANIT Bhopal</span>
         </div>
       </div>
     ),

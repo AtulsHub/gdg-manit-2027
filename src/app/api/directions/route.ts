@@ -6,6 +6,10 @@ export const dynamic = "force-dynamic";
 
 const VENUE_LAT = 23.216644;
 const VENUE_LNG = 77.40933;
+// Verified public road entry (used as honest fallback if driving-car cannot reach
+// the interior campus island in OpenStreetMap — never draws a fake line inside).
+const MAIN_GATE_LAT = 23.220933;
+const MAIN_GATE_LNG = 77.404044;
 const MAX_ROUTE_DISTANCE_KM = 25;
 const ORS_TIMEOUT_MS = 10_000;
 
@@ -80,9 +84,8 @@ export async function POST(request: Request) {
   const timeoutId = setTimeout(() => controller.abort(), ORS_TIMEOUT_MS);
 
   try {
-    const orsResponse = await fetch(
-      `https://api.heigit.org/openrouteservice/v2/directions/${profile}/geojson`,
-      {
+    const callOrs = async (destLng: number, destLat: number) =>
+      fetch(`https://api.heigit.org/openrouteservice/v2/directions/${profile}/geojson`, {
         method: "POST",
         headers: {
           Authorization: apiKey,
@@ -92,13 +95,27 @@ export async function POST(request: Request) {
         body: JSON.stringify({
           coordinates: [
             [from.lng, from.lat],
-            [VENUE_LNG, VENUE_LAT],
+            [destLng, destLat],
           ],
+          radiuses: mode === "drive" ? [1000, 1000] : [500, 500],
         }),
         signal: controller.signal,
         cache: "no-store",
-      },
-    );
+      });
+
+    let orsResponse = await callOrs(VENUE_LNG, VENUE_LAT);
+
+    // If driving-car cannot connect to the interior campus road island (HTTP 404 / code 2009),
+    // retry honestly to the verified public MANIT Main Gate without inventing an interior line.
+    if (mode === "drive" && orsResponse.status === 404) {
+      const gateDistKm = haversineKm(from.lat, from.lng, MAIN_GATE_LAT, MAIN_GATE_LNG);
+      if (gateDistKm > 0.05) {
+        console.warn(
+          "[api/directions] Interior driving route unavailable (404); retrying to verified Main Gate.",
+        );
+        orsResponse = await callOrs(MAIN_GATE_LNG, MAIN_GATE_LAT);
+      }
+    }
 
     if (!orsResponse.ok) {
       const errText = await orsResponse.text().catch(() => "");

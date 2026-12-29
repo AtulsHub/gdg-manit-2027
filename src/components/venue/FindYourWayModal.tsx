@@ -1001,9 +1001,6 @@ export function FindYourWayModal({
                 Map unavailable
               </p>
               <h3 className="mt-2 font-display text-2xl font-bold">{venueName}</h3>
-              <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#E6392E]">
-                Subject to approval
-              </p>
               <p className="mt-3 text-sm leading-relaxed text-[#262924]">
                 {mapErrorMessage ??
                   "The map could not load right now. Use the address below or open Google Maps."}
@@ -1030,10 +1027,7 @@ export function FindYourWayModal({
         {/* Info & Routing panel — left rail on desktop, bottom card on mobile */}
         {mapState !== "error" ? (
           <aside className="absolute bottom-3 left-3 right-3 z-20 max-h-[42dvh] overflow-y-auto border-2 border-[#111210] bg-[#F6F3EC]/95 p-4 backdrop-blur-sm md:bottom-auto md:left-4 md:right-auto md:top-4 md:max-h-[calc(100%-2rem)] md:w-[336px] md:p-5">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#E6392E]">
-              Subject to approval
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#262924] sm:text-sm">
+            <p className="text-xs leading-relaxed text-[#262924] sm:text-sm">
               {venueAddress}
             </p>
             <p className="mt-2 font-mono text-[11px] font-semibold text-[#3A3D36]">
