@@ -7,7 +7,7 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
   },
   {
     key: "Strict-Transport-Security",
@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    localPatterns: [
+      {
+        pathname: "/mascot/**",
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",

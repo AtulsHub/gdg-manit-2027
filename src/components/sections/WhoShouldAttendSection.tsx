@@ -35,7 +35,7 @@ export function WhoShouldAttendSection({
           <Reveal className="lg:col-span-5">
             <SectionHeader
               eyebrow="Who Should Attend"
-              title="Open to Every Curious Builder"
+              title="New to AI agents? That's fine."
               description={prerequisites}
             />
           </Reveal>

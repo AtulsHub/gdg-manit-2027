@@ -1,12 +1,17 @@
-import { ArrowUpRight } from "lucide-react";
 import type { EventConfig } from "@/config/schema";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import {
+  AgentRunActions,
+  GOOGLE_MAPS_DIRECTIONS_URL,
+} from "@/components/venue/AgentRunActions";
 
 export function VenueContactSection({ event }: { event: EventConfig }) {
-  const fullAddress = [event.venue.name, event.venue.address, event.venue.city]
-    .filter(Boolean)
-    .join(", ");
+  const venueName = event.venue.name ?? "LRC Building, MANIT Bhopal";
+  const venueAddress =
+    event.venue.address ??
+    "Energy Center Road, Maulana Azad National Institute of Technology, Bhopal, Madhya Pradesh 462003";
+  const directionsUrl = event.venue.mapUrl ?? GOOGLE_MAPS_DIRECTIONS_URL;
 
   const socialLinks = [
     event.contact.socials.instagram
@@ -30,7 +35,7 @@ export function VenueContactSection({ event }: { event: EventConfig }) {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <Reveal>
-          <SectionHeader eyebrow="Venue & Contact" title="Where & How to Reach Us" />
+          <SectionHeader eyebrow="Venue & Organiser" title="Where & How to Reach Us" />
         </Reveal>
 
         <div className="mt-14 grid gap-12 border-t border-[var(--color-rule)] pt-12 md:grid-cols-2 lg:gap-20">
@@ -39,47 +44,28 @@ export function VenueContactSection({ event }: { event: EventConfig }) {
               Location
             </p>
             <p className="mt-4 font-display text-2xl font-medium text-slate-50">
-              {fullAddress || "Campus venue to be announced"}
+              {venueName}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              {event.venue.accessibilityNotes ??
-                "Accessibility details will be published along with the confirmed venue."}
+              {venueAddress}
             </p>
-            {event.venue.mapUrl ? (
-              <a
-                href={event.venue.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-underline mt-6 min-h-11 text-sm font-medium text-cyan-300 hover:text-cyan-200"
-              >
-                Open in Maps <ArrowUpRight className="h-4 w-4" />
-              </a>
-            ) : null}
+            <p className="mt-2 font-mono text-xs text-slate-300">
+              16 January 2027 · 12:00 PM to 4:00 PM IST
+            </p>
+            <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
+              Hall not yet announced.
+            </p>
+
+            <AgentRunActions directionsUrl={directionsUrl} />
           </div>
 
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-cyan-300/90">
-              Organizers & Channels
+              Organiser
             </p>
-            {event.contact.organisers.length > 0 ? (
-              <ul className="mt-4 space-y-2 text-base text-slate-100">
-                {event.contact.organisers.map((org) => (
-                  <li key={org.name}>
-                    <span className="font-medium">{org.name}</span>
-                    {org.role ? (
-                      <span className="text-[var(--color-text-muted)]">
-                        {" "}
-                        — {org.role}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 font-display text-2xl font-medium text-slate-50">
-                Organizer contact TBA
-              </p>
-            )}
+            <p className="mt-4 font-display text-2xl font-medium text-slate-50">
+              {event.communityName}
+            </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-6">
               {event.contact.email ? (
@@ -104,8 +90,7 @@ export function VenueContactSection({ event }: { event: EventConfig }) {
             </div>
             {socialLinks.length === 0 && !event.contact.email ? (
               <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-                Verified email, Instagram, LinkedIn, and Discord/WhatsApp links
-                will be added once confirmed.
+                Official contact details are coming soon.
               </p>
             ) : null}
           </div>

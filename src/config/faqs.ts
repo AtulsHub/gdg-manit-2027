@@ -1,64 +1,55 @@
 import type { FaqItem } from "./schema";
 
 /**
- * Set `answer: null` for details that are not finalized yet.
- * The UI automatically displays "Details will be announced soon".
+ * Official FAQ answers for GENX 2027: Agentic AI & Automation Workshop.
  */
 export const faqsData: FaqItem[] = [
   {
     id: "what-is-agentic-ai",
     question: "What is Agentic AI?",
     answer:
-      "Agentic AI refers to AI systems that go beyond single-turn prompt-and-response chat. Given a goal, an agent can reason, plan steps, invoke external tools or APIs, inspect results, and adapt its next action until the task is complete.",
+      "AI that works towards a goal: it plans steps, uses tools, checks results and adjusts.",
   },
   {
     id: "who-can-attend",
-    question: "Who can attend this workshop?",
-    answer:
-      "Open to all! Including MBA, B.Tech, M.Tech students, developers, AI enthusiasts, and external participants. Our participation target is 300+ attendees.",
+    question: "Who can attend?",
+    answer: "MBA, B.Tech, M.Tech and external participants.",
   },
   {
-    id: "prior-knowledge",
-    question: "What prior knowledge is required?",
+    id: "experience",
+    question: "Do I need experience?",
     answer:
-      "Basic programming knowledge is helpful. No prior experience building AI agents is required.",
+      "Basic programming knowledge helps. You don't need to have built an AI agent before.",
   },
   {
-    id: "beginner-friendly",
-    question: "Is this workshop suitable for beginners?",
-    answer:
-      "Yes. We start with core foundations and mental models before gradually moving into live demos, tool calling, orchestration, and guided hands-on experimentation.",
+    id: "when",
+    question: "When is it?",
+    answer: "Saturday, 16 January 2027, 12:00 PM to 4:00 PM IST.",
   },
   {
-    id: "hands-on",
-    question: "Will there be hands-on work?",
+    id: "where",
+    question: "Where is it?",
     answer:
-      "Yes. The proposed format includes live demonstrations alongside a guided hands-on lab where participants can experiment with agent workflows and get mentor support.",
+      "MANIT Bhopal. The exact hall will be announced.",
   },
   {
     id: "fee",
-    question: "Is there a registration fee?",
-    answer: null,
+    question: "Is there a fee?",
+    answer: "The fee has not been announced yet.",
   },
   {
-    id: "certificates",
-    question: "Will participants receive certificates?",
-    answer: null,
+    id: "certificate",
+    question: "Will I get a certificate?",
+    answer: "Certificate details have not been announced yet.",
   },
   {
     id: "what-to-bring",
-    question: "What should I bring to the workshop?",
-    answer: null,
-  },
-  {
-    id: "venue",
-    question: "Where is the venue?",
-    answer:
-      "MANIT Bhopal (subject to final approval). Exact auditorium/hall details will be announced soon.",
+    question: "What should I bring?",
+    answer: "The organisers will share this before the workshop.",
   },
   {
     id: "contact",
-    question: "How can I contact the organizers?",
-    answer: null,
+    question: "How do I contact you?",
+    answer: "Official contact details are coming soon.",
   },
 ];

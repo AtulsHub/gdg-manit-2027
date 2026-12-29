@@ -1,17 +1,16 @@
 import type { EventConfig } from "./schema";
 
 /**
- * Single source of truth for event details.
- * Keep unknown values as `null` or `[]` so the UI renders honest TBA / empty states.
- * Dates MUST use ISO 8601 format with an explicit offset (e.g. "2027-01-16T12:00:00+05:30").
+ * Single source of truth for GENX 2027: Agentic AI & Automation Workshop.
+ * Keep unknown values as `null` or `[]` so the UI never invents details.
  */
 export const eventData: EventConfig = {
-  title: "GENX 2027 – The Next Era of AI",
-  subtitle: "Think. Build. Automate.",
+  title: "GENX 2027",
+  subtitle: "16 January 2027 · 12:00 PM – 4:00 PM IST",
   description:
-    "GENX 2027 is an AI- and technology-focused event bringing together students, developers, and technology enthusiasts for learning, innovation, and networking. Tentative duration: 3–4 hours (12:00 PM IST onwards).",
-  badgeText: "DataBiz × GDG Bhopal",
-  communityName: "DataBiz × GDG Bhopal",
+    "You've asked a chatbot questions. Now see what happens when AI can actually do the task. Join us for an afternoon on AI agents.",
+  badgeText: "AGENTIC AI & AUTOMATION WORKSHOP",
+  communityName: "GDG on Campus MANIT",
   collegeName: "MANIT Bhopal",
   collegeShortName: "MANIT",
   gdgLogoPublicId: null,
@@ -23,14 +22,26 @@ export const eventData: EventConfig = {
   timezone: "Asia/Kolkata",
   registrationStatus: "soon",
   unstopUrl: null,
+  notifyUrl: null,
+  durationLabel: "4 hours",
   fee: null,
-  seats: 300,
+  seats: null,
   venue: {
-    name: "MANIT Bhopal (subject to approval)",
-    address: "Maulana Azad National Institute of Technology",
+    name: "LRC Building, MANIT Bhopal",
+    address:
+      "Energy Center Road, Maulana Azad National Institute of Technology, Bhopal, Madhya Pradesh 462003",
     city: "Bhopal",
-    mapUrl: null,
+    mapUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=23.216644,77.409330",
     accessibilityNotes: null,
+    coordinates: {
+      lat: 23.216644,
+      lng: 77.40933,
+    },
+    mainGateCoordinates: {
+      lat: 23.220933,
+      lng: 77.404044,
+    },
   },
   contact: {
     email: null,
@@ -45,45 +56,16 @@ export const eventData: EventConfig = {
     },
   },
   prerequisites:
-    "Open to all — including MBA, B.Tech, M.Tech students and external participants. Basic curiosity about AI is all you need.",
-  beforeYouCome: [
-    {
-      id: "laptop",
-      category: "hardware",
-      title: "Laptop & Charger",
-      detail: null,
-      isConfirmed: false,
-    },
-    {
-      id: "software",
-      category: "software",
-      title: "Development Environment & Runtime",
-      detail: null,
-      isConfirmed: false,
-    },
-    {
-      id: "accounts",
-      category: "accounts",
-      title: "Required Developer Accounts",
-      detail: null,
-      isConfirmed: false,
-    },
-    {
-      id: "api-keys",
-      category: "api-keys",
-      title: "LLM / Tool API Keys",
-      detail: null,
-      isConfirmed: false,
-    },
-  ],
+    "For MBA, B.Tech, M.Tech and external participants. Basic programming knowledge is helpful. No experience building AI agents is needed.",
+  beforeYouCome: [],
   postEvent: {
     slidesUrl: null,
     repoUrl: null,
     recordingUrl: null,
   },
   legal: {
-    copyrightHolder: "DataBiz × GDG Bhopal",
+    copyrightHolder: "GDG on Campus MANIT",
     disclaimer:
-      "GDG Bhopal is an independent developer community collaborating with DataBiz for GENX 2027. This event is not officially run, organized, or endorsed by Google LLC.",
+      "GDG on Campus MANIT is an independent student developer community. This event is not officially run, organised, or endorsed by Google LLC.",
   },
 };

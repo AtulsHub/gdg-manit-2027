@@ -59,7 +59,7 @@ export function CountdownSection({ event }: { event: EventConfig }) {
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center lg:px-10">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-cyan-300/90">
-            Countdown / IST
+            Starts in
           </p>
           <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
             {state?.kind === "upcoming"
