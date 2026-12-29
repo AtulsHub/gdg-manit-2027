@@ -1,27 +1,24 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Deep midnight obsidian palette */
-  --color-bg-base: #02040a;
-  --color-bg-surface: #050914;
-  --color-bg-elevated: #0a1020;
+  /* Swiss Modernist Exhibition Palette — Bold, Original, Zero AI Cliché */
+  --color-paper: #f6f3ec;
+  --color-paper-deep: #ece7dc;
+  --color-ink: #111210;
+  --color-ink-soft: #3a3d36;
+  --color-ink-muted: #5c6056;
+  --color-cobalt: #1a4bff;
+  --color-marigold: #ffd000;
+  --color-emerald: #00a859;
+  --color-vermilion: #e6392e;
 
-  /* Editorial typography colors (WCAG 2.2 AA verified on #02040a) */
-  --color-text-primary: #f5f7fb;
-  --color-text-secondary: #c8d1e0;
-  --color-text-muted: #8a95ab;
-
-  /* Hairlines — restrained, never boxed */
-  --color-rule: rgba(203, 213, 225, 0.12);
-  --color-rule-strong: rgba(203, 213, 225, 0.24);
-
-  /* Signature GDG conference accents */
-  --color-accent-blue: #4285f4;
-  --color-accent-red: #ea4335;
-  --color-accent-yellow: #fbbc05;
-  --color-accent-green: #34a853;
-  --color-accent-violet: #669df6;
-  --color-accent-cyan: #4285f4;
+  /* Compatibility aliases for /admin & utility pages */
+  --color-bg-base: #111210;
+  --color-bg-surface: #181a16;
+  --color-text-primary: #f6f3ec;
+  --color-text-secondary: #d7d4cb;
+  --color-text-muted: #9a9c92;
+  --color-rule: rgba(17, 18, 16, 0.14);
 
   /* Fonts */
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
@@ -29,42 +26,46 @@
   --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
 
   /* Motion */
-  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-poster: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  color-scheme: dark;
-  --section-space: clamp(5.5rem, 10vw, 9.5rem);
+  color-scheme: light;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--color-bg-base);
-  color: var(--color-text-primary);
+  background-color: #f6f3ec;
+  color: #111210;
   overflow-x: clip;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-bg-base);
-  color: var(--color-text-primary);
+  background-color: #f6f3ec;
+  color: #111210;
   min-height: 100dvh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle organic film-grain texture (zero network request, ultra-low opacity) */
+/* Subtle tactile paper grain (ultra-lightweight, zero network request) */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 90;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-size: 256px 256px;
+  z-index: 80;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+::selection {
+  background-color: #ffd000;
+  color: #111210;
 }
 
 h1,
@@ -74,178 +75,212 @@ h4,
 h5,
 h6 {
   font-family: var(--font-display);
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+  letter-spacing: -0.04em;
 }
 
-/* Skip link */
+/* Accessible skip link — strictly hidden until keyboard focus */
 .skip-link {
   position: fixed;
-  top: -100%;
+  top: 1rem;
   left: 1rem;
   z-index: 120;
   padding: 0.75rem 1.25rem;
-  background: #f5f7fb;
-  color: #02040a;
-  font-weight: 600;
+  background: #111210;
+  color: #ffd000;
+  font-weight: 700;
   font-size: 0.875rem;
-  transition: top 160ms ease;
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 150ms ease, opacity 150ms ease;
 }
 
-.skip-link:focus {
-  top: 1rem;
-  outline: 2px solid var(--color-accent-cyan);
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid #1a4bff;
   outline-offset: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent-cyan);
+  outline: 2px solid #1a4bff;
   outline-offset: 3px;
 }
 
-/* Editorial spacing */
-.section-y {
-  padding-top: var(--section-space);
-  padding-bottom: var(--section-space);
+/* Admin dark glass compatibility */
+.glass-surface {
+  background: #171916;
+  border: 1px solid rgba(246, 243, 236, 0.14);
+  color: #f6f3ec;
 }
 
-/* Expressive GDG focal gradient (Blue → Green → Yellow hint) */
-.text-focal-ai {
-  background-image: linear-gradient(
-    102deg,
-    #4285f4 0%,
-    #669df6 32%,
-    #34a853 68%,
-    #fbbc05 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
+/* Kinetic poster marquee — GPU transform only */
+@keyframes poster-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-poster-marquee {
+  animation: poster-marquee 24s linear infinite;
+  will-change: transform;
+}
+
+/* Smooth slow Bauhaus rotation — GPU transform only */
+@keyframes geo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes geo-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-geo-spin {
+  animation: geo-spin 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-geo-spin-rev {
+  animation: geo-spin-rev 26s linear infinite;
+  will-change: transform;
+}
+
+/* Clean outline display typography */
+.text-stroke-paper {
+  -webkit-text-stroke: 2px #f6f3ec;
   color: transparent;
 }
 
-/* Subtle horizontal rule utility */
-.editorial-rule {
-  border-color: var(--color-rule);
+.text-stroke-ink {
+  -webkit-text-stroke: 2px #111210;
+  color: transparent;
 }
 
-/* Clean editorial link underline animation */
-.link-underline {
+/* Clean underline sweep link */
+.link-sweep {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
-.link-underline::after {
+.link-sweep::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -4px;
-  height: 1px;
+  bottom: -3px;
+  height: 2px;
   background: currentColor;
-  transform: scaleX(0.35);
+  transform: scaleX(0);
   transform-origin: left;
-  opacity: 0.55;
-  transition: transform 280ms var(--ease-out-expo), opacity 280ms ease;
+  transition: transform 280ms var(--ease-poster);
 }
 
-.link-underline:hover::after {
+.link-sweep:hover::after {
   transform: scaleX(1);
-  opacity: 1;
 }
 
-/* Subtle SVG path flow */
-@keyframes flow-stroke {
+/* Find Your Way map animations (CSS only, GPU transform/opacity) */
+@keyframes map-overlay-in {
   from {
-    stroke-dashoffset: 64;
+    opacity: 0;
+    transform: scale(0.97);
   }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-.animate-flow-stroke {
-  animation: flow-stroke 3.2s linear infinite;
-}
-
-/* Subtle organic ambient breathing light */
-@keyframes light-breathe {
-  0%,
+@keyframes venue-pin-pulse {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
   100% {
-    opacity: 0.6;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    opacity: 0.92;
-    transform: translate3d(0, -14px, 0) scale(1.06);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
   }
 }
 
-.animate-light-breathe {
-  animation: light-breathe 9s ease-in-out infinite;
-  will-change: transform, opacity;
+@keyframes map-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Keep glass-surface class available for /admin console compatibility */
-.glass-surface {
-  background: linear-gradient(
-    180deg,
-    rgba(12, 19, 36, 0.78) 0%,
-    rgba(5, 9, 20, 0.85) 100%
-  );
-  border: 1px solid rgba(203, 213, 225, 0.12);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+@keyframes map-mascot-wave {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  55% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
 }
 
-/* Respect reduced motion everywhere */
+.map-overlay-enter {
+  animation: map-overlay-in 300ms var(--ease-poster) both;
+}
+
+.venue-pin-pulse {
+  animation: venue-pin-pulse 1100ms var(--ease-poster) 1 forwards;
+}
+
+.map-bubble-enter {
+  animation: map-bubble-in 300ms var(--ease-poster) both;
+}
+
+.map-mascot-wave {
+  transform-origin: bottom center;
+  animation: map-mascot-wave 850ms ease-in-out 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .animate-flow-stroke,
-  .animate-light-breathe,
-  .mascot-wave-arm,
-  .mascot-eye-blink,
-  .mascot-antenna-tilt {
+  .animate-poster-marquee,
+  .animate-geo-spin,
+  .animate-geo-spin-rev,
+  .map-overlay-enter,
+  .venue-pin-pulse,
+  .map-bubble-enter,
+  .map-mascot-wave {
     animation: none !important;
   }
-}
 
-/* Floating GDG mascot micro-actions */
-@keyframes mascot-wave {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-14deg); }
-  50% { transform: rotate(6deg); }
-  75% { transform: rotate(-10deg); }
-}
-
-@keyframes mascot-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95%, 97% { transform: scaleY(0.14); }
-}
-
-@keyframes mascot-antenna {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(6deg); }
-}
-
-.mascot-wave-arm {
-  transform-box: fill-box;
-  transform-origin: 85% 90%;
-  animation: mascot-wave 2.4s ease-in-out infinite;
-}
-
-.mascot-eye-blink {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: mascot-blink 4.6s ease-in-out infinite;
-}
-
-.mascot-antenna-tilt {
-  transform-box: fill-box;
-  transform-origin: 20% 100%;
-  animation: mascot-antenna 1.8s ease-in-out infinite;
+  .venue-pin-pulse {
+    opacity: 0 !important;
+  }
 }

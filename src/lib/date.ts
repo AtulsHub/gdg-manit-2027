@@ -166,3 +166,31 @@ export function buildIcsContent(params: {
   lines.push("END:VEVENT", "END:VCALENDAR");
   return lines.join("\r\n");
 }
+
+/**
+ * Generates a direct "Add to Google Calendar" URL pre-filled with event details.
+ */
+export function buildGoogleCalendarUrl(params: {
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string | null;
+  location: string | null;
+}): string {
+  const startMs = Date.parse(params.startDate);
+  const endIso =
+    params.endDate ?? new Date(startMs + 4 * 60 * 60 * 1000).toISOString();
+  const query = new URLSearchParams({
+    action: "TEMPLATE",
+    text: params.title,
+    dates: `${toIcsUtc(params.startDate)}/${toIcsUtc(endIso)}`,
+    details: params.description,
+    ctz: IST_TIMEZONE,
+  });
+
+  if (params.location) {
+    query.set("location", params.location);
+  }
+
+  return `https://calendar.google.com/calendar/render?${query.toString()}`;
+}

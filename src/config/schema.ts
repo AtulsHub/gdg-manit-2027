@@ -53,6 +53,8 @@ export const eventSchema = z
     timezone: z.literal("Asia/Kolkata"),
     registrationStatus: registrationStatusSchema,
     unstopUrl: safeUrlSchema.nullable(),
+    notifyUrl: safeUrlSchema.nullable(),
+    durationLabel: z.string().nullable(),
     fee: z.string().nullable(),
     seats: z.number().int().positive().nullable(),
     venue: z.object({
@@ -61,6 +63,13 @@ export const eventSchema = z
       city: z.string().nullable(),
       mapUrl: safeUrlSchema.nullable(),
       accessibilityNotes: z.string().nullable(),
+      coordinates: z
+        .object({
+          lat: z.number().min(-90).max(90),
+          lng: z.number().min(-180).max(180),
+        })
+        .nullable()
+        .optional(),
     }),
     contact: z.object({
       email: z.string().email().nullable(),

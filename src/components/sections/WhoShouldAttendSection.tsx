@@ -1,25 +1,3 @@
-import { Reveal } from "@/components/motion/Reveal";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-
-const AUDIENCE = [
-  {
-    label: "College Students",
-    detail: "BTech, BCA, MCA, CS, and allied engineering or science branches.",
-  },
-  {
-    label: "Developers",
-    detail: "Builders integrating tool-using agents into real software systems.",
-  },
-  {
-    label: "AI Enthusiasts",
-    detail: "Learners exploring the leap from prompting to autonomous execution.",
-  },
-  {
-    label: "Beginners",
-    detail: "First-timers starting with clear mental models and guided labs.",
-  },
-];
-
 export function WhoShouldAttendSection({
   prerequisites,
 }: {
@@ -28,33 +6,24 @@ export function WhoShouldAttendSection({
   return (
     <section
       id="audience"
-      className="section-y relative border-t border-[var(--color-rule)]"
+      className="border-b border-[#111210]/15 bg-[#F6F3EC] py-20 text-[#111210] lg:py-24"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <Reveal className="lg:col-span-5">
-            <SectionHeader
-              eyebrow="Who Should Attend"
-              title="Open to Every Curious Builder"
-              description={prerequisites}
-            />
-          </Reveal>
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#1A4BFF]">
+              04 — Who Should Come
+            </p>
+            <h2 className="mt-3 font-display text-4xl leading-[0.98] font-bold tracking-[-0.04em] text-[#111210] sm:text-5xl lg:text-6xl">
+              New to AI agents? That&apos;s fine.
+            </h2>
+          </div>
 
-          <dl className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] lg:col-span-7">
-            {AUDIENCE.map((item) => (
-              <div
-                key={item.label}
-                className="grid gap-2 py-6 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-6"
-              >
-                <dt className="font-display text-xl font-medium text-slate-50">
-                  {item.label}
-                </dt>
-                <dd className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                  {item.detail}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="lg:col-span-5">
+            <p className="text-base leading-relaxed text-[#262924] sm:text-lg">
+              {prerequisites}
+            </p>
+          </div>
         </div>
       </div>
     </section>
