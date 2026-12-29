@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { EventConfig, NavigationItem } from "@/config/schema";
 import { GoogleDots } from "@/components/ui/BrandIcons";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn } from "@/lib/cn";
 import { getDerivedRegistration } from "@/lib/registration";
 
@@ -116,30 +117,32 @@ export function Navbar({ event, items }: NavbarProps) {
           })}
         </div>
 
-        {/* Show CTA only when registration link is open */}
-        {reg.canRegister && reg.href ? (
-          <div className="hidden lg:flex">
+        {/* Right controls: theme toggle + optional register CTA + mobile menu */}
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
+          {reg.canRegister && reg.href ? (
             <a
               href={reg.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center bg-[#111210] px-5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FFD000] transition hover:bg-[#1A4BFF] hover:text-white"
+              className="hidden min-h-10 items-center bg-[#111210] px-5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FFD000] transition hover:bg-[#1A4BFF] hover:text-white lg:inline-flex"
             >
               Register Now ↗
             </a>
-          </div>
-        ) : null}
+          ) : null}
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((p) => !p)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-menu"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-11 w-11 items-center justify-center text-[#111210] lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((p) => !p)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-11 w-11 items-center justify-center text-[#111210] lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </nav>
 
       <AnimatePresence>

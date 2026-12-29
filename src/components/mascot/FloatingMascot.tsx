@@ -179,18 +179,9 @@ export function FloatingMascot() {
     }
   }, []);
 
-  // Hide mascot & Hide button while #faq section is on screen (chat already has a robot avatar)
+  // Keep mascot visible across FAQ and Venue sections as well
   useEffect(() => {
-    const faqEl = document.getElementById("faq");
-    if (!faqEl) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setInFaqSection(Boolean(entry?.isIntersecting));
-      },
-      { threshold: 0.12 },
-    );
-    observer.observe(faqEl);
-    return () => observer.disconnect();
+    setInFaqSection(false);
   }, []);
 
   // Auto-hide the speech bubble after 5 seconds so it never obstructs content

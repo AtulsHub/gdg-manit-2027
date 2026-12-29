@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    localPatterns: [
+      {
+        pathname: "/mascot/**",
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",

@@ -207,6 +207,7 @@ export function HeroSection({ event }: { event: EventConfig }) {
                 stroke="#111210"
                 strokeWidth="1.5"
                 strokeDasharray="8 10"
+                className="hero-orbit-stroke"
               />
               <circle cx="180" cy="12" r="10" fill="#E6392E" />
               <circle cx="348" cy="180" r="8" fill="#1A4BFF" />
@@ -227,12 +228,13 @@ export function HeroSection({ event }: { event: EventConfig }) {
                 stroke="#111210"
                 strokeWidth="1.5"
                 strokeOpacity="0.28"
+                className="hero-orbit-rect"
               />
               <path d="M180 48 A132 132 0 0 1 312 180" stroke="#FFD000" strokeWidth="18" />
               <path d="M180 312 A132 132 0 0 1 48 180" stroke="#1A4BFF" strokeWidth="18" />
             </svg>
 
-            <div className="absolute inset-0 m-auto flex h-[54%] w-[54%] flex-col items-center justify-center rounded-full bg-[#111210] px-3 text-center text-[#F6F3EC]">
+            <div className="hero-orbit-core absolute inset-0 m-auto flex h-[54%] w-[54%] flex-col items-center justify-center rounded-full bg-[#111210] px-3 text-center text-[#F6F3EC]">
               <span className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-[#FFD000]">
                 {shortDate}
               </span>

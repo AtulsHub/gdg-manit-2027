@@ -6,7 +6,7 @@ export function WhoShouldAttendSection({
   return (
     <section
       id="audience"
-      className="border-b border-[#111210]/15 bg-[#F6F3EC] py-20 text-[#111210] lg:py-24"
+      className="eligibility-section border-b border-[#111210]/15 bg-[#F6F3EC] py-20 text-[#111210] lg:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">

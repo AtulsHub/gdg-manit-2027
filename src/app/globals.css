@@ -405,3 +405,212 @@ h6 {
     opacity: 0 !important;
   }
 }
+
+/* Full-site Dark Mode (follows prefers-color-scheme + navbar ThemeToggle) */
+:root {
+  --dm-bg: #141310;
+  --dm-surface: #201e19;
+  --dm-border: #4a463c;
+  --dm-text: #f2eee3;
+  --dm-text-secondary: #b8b2a3;
+  --dm-blue: #1a4bff;
+  --dm-blue-text: #7a97ff;
+  --dm-yellow: #ffd000;
+  --dm-green: #2fc77a;
+  --dm-red: #ff6b5e;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: var(--dm-bg);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--dm-bg);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] :focus-visible {
+  outline: 2px solid var(--dm-blue-text);
+  outline-offset: 3px;
+}
+
+/* Surfaces: page bg #141310, cards/panels #201E19 */
+html[data-theme="dark"] .bg-\[\#F6F3EC\],
+html[data-theme="dark"] .bg-\[\#f6f3ec\] {
+  background-color: var(--dm-bg) !important;
+}
+
+html[data-theme="dark"] .bg-\[\#F6F3EC\]\/95,
+html[data-theme="dark"] .bg-\[\#F6F3EC\]\/96 {
+  background-color: rgba(20, 19, 16, 0.94) !important;
+}
+
+html[data-theme="dark"] .bg-\[\#ECE7DC\],
+html[data-theme="dark"] .bg-\[\#ece7dc\],
+html[data-theme="dark"] .bg-white {
+  background-color: var(--dm-surface) !important;
+}
+
+/* Keep Agent Run modal panels clearly layered on dark maps */
+html[data-theme="dark"] [role="dialog"] aside {
+  background-color: rgba(32, 30, 25, 0.96) !important;
+  border-color: var(--dm-border) !important;
+  color: var(--dm-text) !important;
+}
+
+/* Eligibility section distinct from neighbours */
+html[data-theme="dark"] .eligibility-section {
+  background-color: var(--dm-surface) !important;
+  border-top: 1px solid var(--dm-border) !important;
+  border-bottom: 1px solid var(--dm-border) !important;
+}
+
+/* Learning cards: dark #201E19 panels with coloured top strip */
+html[data-theme="dark"] .learn-card {
+  background-color: var(--dm-surface) !important;
+  color: var(--dm-text) !important;
+  border: 1px solid var(--dm-border) !important;
+  border-top: 6px solid var(--learn-strip, var(--dm-blue)) !important;
+  box-shadow: 4px 4px 0 0 var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .learn-card:hover {
+  box-shadow: 7px 7px 0 0 var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .learn-card[data-learn-card="02"] {
+  border-top-color: var(--dm-yellow) !important;
+}
+
+html[data-theme="dark"] .learn-card[data-learn-card="03"] {
+  border-top-color: var(--dm-green) !important;
+}
+
+html[data-theme="dark"] .learn-card[data-learn-card="04"] {
+  border-top-color: var(--dm-red) !important;
+}
+
+html[data-theme="dark"] .learn-card svg circle,
+html[data-theme="dark"] .learn-card svg rect,
+html[data-theme="dark"] .learn-card svg path {
+  stroke: var(--learn-strip, var(--dm-text)) !important;
+}
+
+/* Typography: #F2EEE3 main, #B8B2A3 secondary */
+html[data-theme="dark"] .text-\[\#111210\],
+html[data-theme="dark"] .text-\[\#111210\]\/90 {
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .text-\[\#262924\],
+html[data-theme="dark"] .text-\[\#3A3D36\],
+html[data-theme="dark"] .text-\[\#5C6056\] {
+  color: var(--dm-text-secondary) !important;
+}
+
+/* Blue links & small text (#7A97FF); blue buttons stay #1A4BFF with white text */
+html[data-theme="dark"] .text-\[\#1A4BFF\] {
+  color: var(--dm-blue-text) !important;
+}
+
+html[data-theme="dark"] .bg-\[\#1A4BFF\] {
+  background-color: var(--dm-blue) !important;
+  color: #ffffff !important;
+}
+
+/* Yellow #FFD000 with #141310 text */
+html[data-theme="dark"] .bg-\[\#FFD000\],
+html[data-theme="dark"] .bg-\[\#FFD000\] *,
+html[data-theme="dark"] .hover\:bg-\[\#FFD000\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FFD000\]:hover * {
+  color: var(--dm-bg) !important;
+}
+
+/* Green #2FC77A and Red #FF6B5E — dark #141310 text on solid blocks */
+html[data-theme="dark"] .text-\[\#00A859\] {
+  color: var(--dm-green) !important;
+}
+
+html[data-theme="dark"] .text-\[\#E6392E\],
+html[data-theme="dark"] .text-\[\#B91C1C\] {
+  color: var(--dm-red) !important;
+}
+
+html[data-theme="dark"] .bg-\[\#00A859\] {
+  background-color: var(--dm-green) !important;
+  color: var(--dm-bg) !important;
+}
+
+html[data-theme="dark"] .bg-\[\#E6392E\] {
+  background-color: var(--dm-red) !important;
+  color: var(--dm-bg) !important;
+}
+
+/* Replace hard black borders and shadows with #4A463C */
+html[data-theme="dark"] .border-\[\#111210\],
+html[data-theme="dark"] .border-\[\#111210\]\/25,
+html[data-theme="dark"] .border-\[\#111210\]\/20,
+html[data-theme="dark"] .border-\[\#111210\]\/15,
+html[data-theme="dark"] .border-\[\#111210\]\/12 {
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] .shadow-\[4px_4px_0_0_\#111210\],
+html[data-theme="dark"] .shadow-\[5px_5px_0_0_\#111210\],
+html[data-theme="dark"] .shadow-\[6px_6px_0_\#111210\],
+html[data-theme="dark"] .shadow-\[8px_8px_0_0_\#111210\] {
+  box-shadow: 5px 5px 0 0 var(--dm-border) !important;
+}
+
+/* Keep inputs crisp and readable */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea {
+  background-color: #141310 !important;
+  color: var(--dm-text) !important;
+  border-color: var(--dm-border) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8f897a !important;
+}
+
+/* Hero kinetic orbit graphic visibility in dark mode */
+html[data-theme="dark"] .hero-orbit-stroke {
+  stroke: #b8b2a3;
+}
+
+html[data-theme="dark"] .hero-orbit-rect {
+  stroke: #f2eee3;
+  stroke-opacity: 0.25;
+}
+
+html[data-theme="dark"] .hero-orbit-core {
+  background-color: #201e19;
+  border: 2px solid #4a463c;
+  color: #f2eee3;
+}
+
+/* Dark theme stroke text */
+html[data-theme="dark"] .text-stroke-ink {
+  -webkit-text-stroke: 2px var(--dm-text);
+}
+
+/* Ensure MapLibre attribution stays crisp on dark tiles */
+html[data-theme="dark"] .maplibregl-ctrl-attrib {
+  background-color: rgba(20, 19, 16, 0.85) !important;
+  color: var(--dm-text) !important;
+}
+
+html[data-theme="dark"] .maplibregl-ctrl-attrib a {
+  color: var(--dm-blue-text) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-pill,
+  .theme-toggle-pill * {
+    transition: none !important;
+  }
+}

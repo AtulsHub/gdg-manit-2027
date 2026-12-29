@@ -131,8 +131,15 @@ export function EventActivitiesSection() {
                   delay: idx * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                style={{ backgroundColor: card.bg, color: card.fg }}
-                className="group flex min-h-[132px] flex-col justify-between border-2 border-[#111210] p-4 shadow-[4px_4px_0_0_#111210] transition-transform duration-200 hover:-translate-y-1.5 hover:shadow-[8px_8px_0_0_#111210] sm:min-h-[268px] sm:p-7 sm:shadow-[5px_5px_0_0_#111210]"
+                style={
+                  {
+                    backgroundColor: card.bg,
+                    color: card.fg,
+                    "--learn-strip": card.bg,
+                  } as React.CSSProperties
+                }
+                data-learn-card={card.step}
+                className="learn-card group flex min-h-[132px] flex-col justify-between border-2 border-[#111210] p-4 shadow-[4px_4px_0_0_#111210] transition-transform duration-200 hover:-translate-y-1.5 hover:shadow-[8px_8px_0_0_#111210] sm:min-h-[268px] sm:p-7 sm:shadow-[5px_5px_0_0_#111210]"
               >
                 <div className="flex items-start justify-between">
                   <span
