@@ -69,6 +69,71 @@ npx playwright install chromium   # one-time
 npm run test:e2e
 ```
 
+## Contributing & Branch Workflow
+
+Please avoid pushing directly to `main`. Create a new branch for your changes so everything can be reviewed safely first.
+
+### 1. Get the latest changes
+```bash
+git checkout main
+git pull origin main
+```
+
+### 2. Create and switch to a new branch
+Use lowercase letters and hyphens (no spaces):
+```bash
+git checkout -b feat/your-feature-name
+```
+*Example:*
+```bash
+git checkout -b feat/update-speakers
+```
+
+*(Alternatively, with newer Git syntax: `git switch -c feat/your-feature-name`.)*
+
+### 3. Run the app locally and verify your changes
+```bash
+npm install
+npm run dev
+```
+
+Before committing, run:
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+### 4. Stage and commit your work
+```bash
+git status
+git add .
+git commit -m "feat: short summary of your change"
+```
+
+### 5. Push your branch to GitHub
+```bash
+git push -u origin feat/your-feature-name
+```
+
+### 6. Open a Pull Request
+Go to the repository on GitHub and click **Compare & pull request** to propose merging your branch into `main`.
+
+### Handy Commands
+- List all branches: `git branch -a`
+- Switch back to `main`: `git checkout main`
+- Switch to an existing branch: `git checkout 2nd-design`
+- Keep your branch up to date with `main`:
+  ```bash
+  git fetch origin
+  git merge origin/main
+  ```
+- Delete a local branch after it is merged:
+  ```bash
+  git branch -d feat/your-feature-name
+  ```
+  
+
 ## Deploying on Vercel
 
 1. Push the repository to GitHub/GitLab.
