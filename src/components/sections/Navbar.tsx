@@ -63,7 +63,7 @@ export function Navbar({ event, items }: NavbarProps) {
   return (
     <header
       className={cn(
-        "fixed top-0 right-0 left-0 z-50 border-b border-[#111210]/15 transition-colors duration-200",
+        "fixed top-0 right-0 left-0 z-[90] border-b border-[#111210]/15 transition-colors duration-200",
         scrolled ? "bg-[#F6F3EC]/96 backdrop-blur-md" : "bg-[#F6F3EC]",
       )}
     >
@@ -160,8 +160,20 @@ export function Navbar({ event, items }: NavbarProps) {
                 <a
                   key={item.id}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex min-h-12 items-center border-b border-[#111210]/12 font-display text-xl font-semibold text-[#111210]"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    const target = document.getElementById(item.href.replace("#", ""));
+                    window.requestAnimationFrame(() => {
+                      if (target) {
+                        target.scrollIntoView({ behavior: "smooth", block: "start" });
+                        window.history.replaceState(null, "", item.href);
+                      } else {
+                        window.location.hash = item.href;
+                      }
+                    });
+                  }}
+                  className="inline-flex min-h-12 cursor-pointer items-center border-b border-[#111210]/12 font-display text-xl font-semibold text-[#111210]"
                 >
                   {item.label}
                 </a>

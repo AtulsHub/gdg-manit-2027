@@ -12,7 +12,13 @@ import {
   MapPin,
 } from "lucide-react";
 import type { EventConfig } from "@/config/schema";
-import { buildGoogleCalendarUrl, buildIcsContent, formatDateRangeIST } from "@/lib/date";
+import {
+  buildGoogleCalendarUrl,
+  buildIcsContent,
+  computeCountdownState,
+  formatDateRangeIST,
+  type CountdownState,
+} from "@/lib/date";
 import { getDerivedRegistration } from "@/lib/registration";
 
 function getCircleDateLabel(iso: string | null): string {
@@ -31,7 +37,32 @@ function getCircleDateLabel(iso: string | null): string {
 export function HeroSection({ event }: { event: EventConfig }) {
   const reduced = useReducedMotion();
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [coinFlipped, setCoinFlipped] = useState(false);
+  const [countdown, setCountdown] = useState<CountdownState | null>(null);
   const calendarMenuRef = useRef<HTMLDivElement>(null);
+
+  // Live countdown tick for the back of the Hero coin badge
+  useEffect(() => {
+    if (!event.startDate) {
+      setCountdown({ kind: "no_date" });
+      return;
+    }
+    const tick = () => {
+      setCountdown(computeCountdownState(event.startDate, event.endDate, Date.now()));
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [event.startDate, event.endDate]);
+
+  // Smooth coin flip between "16 JAN / Agent Mode" and live countdown
+  useEffect(() => {
+    if (reduced) return;
+    const id = window.setInterval(() => {
+      setCoinFlipped((prev) => !prev);
+    }, 3800);
+    return () => window.clearInterval(id);
+  }, [reduced]);
 
   useEffect(() => {
     if (!calendarOpen) return;
@@ -117,18 +148,7 @@ export function HeroSection({ event }: { event: EventConfig }) {
       {/* Main Poster Lockup */}
       <div className="relative mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-10 lg:py-16">
         <div className="relative z-10 lg:col-span-8">
-          <div className="overflow-hidden">
-            <motion.p
-              initial={reduced ? false : { y: "100%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#1A4BFF]"
-            >
-              {event.subtitle}
-            </motion.p>
-          </div>
-
-          <h1 className="mt-4 font-display leading-[0.88] font-bold tracking-[-0.055em] text-[#111210]">
+          <h1 className="font-display leading-[0.88] font-bold tracking-[-0.055em] text-[#111210]">
             <span className="block overflow-hidden">
               <motion.span
                 initial={reduced ? false : { y: "105%" }}
@@ -303,14 +323,67 @@ export function HeroSection({ event }: { event: EventConfig }) {
               <path d="M180 312 A132 132 0 0 1 48 180" stroke="#1A4BFF" strokeWidth="18" />
             </svg>
 
-            <div className="hero-orbit-core absolute inset-0 m-auto flex h-[54%] w-[54%] flex-col items-center justify-center rounded-full bg-[#111210] px-3 text-center text-[#F6F3EC]">
-              <span className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-[#FFD000]">
-                {shortDate}
+            <button
+              type="button"
+              onClick={() => setCoinFlipped((prev) => !prev)}
+              aria-label={
+                coinFlipped
+                  ? "Show event date on badge"
+                  : "Flip badge to show live countdown"
+              }
+              title="Tap to flip"
+              className="hero-coin-stage absolute inset-0 m-auto h-[54%] w-[54%] cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A4BFF]"
+            >
+              <span
+                className={`hero-coin-inner block ${coinFlipped ? "is-flipped" : ""}`}
+              >
+                {/* Front face: 16 JAN / AGENT MODE */}
+                <span className="hero-coin-face hero-orbit-core bg-[#111210] px-3 text-center text-[#F6F3EC]">
+                  <span className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-[#FFD000]">
+                    {shortDate}
+                  </span>
+                  <span className="mt-1.5 font-display text-lg leading-tight font-bold uppercase tracking-tight sm:text-xl">
+                    Agent Mode
+                  </span>
+                </span>
+
+                {/* Back face: live countdown */}
+                <span className="hero-coin-face hero-coin-back border-2 border-[#111210] bg-[#1A4BFF] px-3 text-center text-[#F6F3EC]">
+                  {countdown?.kind === "upcoming" ? (
+                    <>
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFD000]">
+                        Starts in
+                      </span>
+                      <span className="mt-1 font-display text-3xl leading-none font-bold tabular-nums text-white sm:text-4xl">
+                        {String(countdown.days).padStart(2, "0")}d
+                      </span>
+                      <span className="mt-1.5 font-mono text-[11px] font-semibold tabular-nums text-[#F6F3EC]/95 sm:text-xs">
+                        {String(countdown.hours).padStart(2, "0")}:
+                        {String(countdown.minutes).padStart(2, "0")}:
+                        {String(countdown.seconds).padStart(2, "0")}
+                      </span>
+                    </>
+                  ) : countdown?.kind === "live" ? (
+                    <>
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFD000]">
+                        Now
+                      </span>
+                      <span className="mt-1 font-display text-xl font-bold uppercase text-white">
+                        Live!
+                      </span>
+                    </>
+                  ) : countdown?.kind === "completed" ? (
+                    <span className="font-display text-base font-bold uppercase text-white">
+                      Ended
+                    </span>
+                  ) : (
+                    <span className="font-mono text-xs font-bold uppercase text-[#FFD000]">
+                      {shortDate}
+                    </span>
+                  )}
+                </span>
               </span>
-              <span className="mt-1.5 font-display text-lg leading-tight font-bold uppercase tracking-tight sm:text-xl">
-                Agent Mode
-              </span>
-            </div>
+            </button>
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ export const eventData: EventConfig = {
   description:
     "You've asked a chatbot questions. Now see what happens when AI can actually do the task. Join us for an afternoon on AI agents.",
   badgeText: "AGENTIC AI & AUTOMATION WORKSHOP",
-  communityName: "GDG on Campus MANIT",
+  communityName: "DataBiz × GDG Bhopal · MANIT",
   collegeName: "MANIT Bhopal",
   collegeShortName: "MANIT",
   gdgLogoPublicId: null,
@@ -64,8 +64,8 @@ export const eventData: EventConfig = {
     recordingUrl: null,
   },
   legal: {
-    copyrightHolder: "GDG on Campus MANIT",
+    copyrightHolder: "DataBiz × GDG Bhopal · MANIT",
     disclaimer:
-      "GDG on Campus MANIT is an independent student developer community. This event is not officially run, organised, or endorsed by Google LLC.",
+      "DataBiz × GDG Bhopal · MANIT is an independent student developer community collaboration. This event is not officially run, organised, or endorsed by Google LLC.",
   },
 };
