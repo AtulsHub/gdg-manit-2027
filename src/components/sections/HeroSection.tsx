@@ -1,7 +1,16 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, CalendarPlus, Download, MapPin } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarPlus,
+  ChevronDown,
+  Clock,
+  Download,
+  MapPin,
+} from "lucide-react";
 import type { EventConfig } from "@/config/schema";
 import { buildGoogleCalendarUrl, buildIcsContent, formatDateRangeIST } from "@/lib/date";
 import { getDerivedRegistration } from "@/lib/registration";
@@ -21,6 +30,27 @@ function getCircleDateLabel(iso: string | null): string {
 
 export function HeroSection({ event }: { event: EventConfig }) {
   const reduced = useReducedMotion();
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!calendarMenuRef.current?.contains(event.target as Node)) {
+        setCalendarOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCalendarOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [calendarOpen]);
+
   const formattedRange = formatDateRangeIST(event.startDate, event.endDate);
   const shortDate = getCircleDateLabel(event.startDate);
   const reg = getDerivedRegistration(event);
@@ -145,17 +175,26 @@ export function HeroSection({ event }: { event: EventConfig }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-registration-status="open"
-                  className="inline-flex min-h-13 items-center gap-2 bg-[#111210] px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#FFD000] transition hover:bg-[#1A4BFF] hover:text-white"
+                  className="btn-reg-flash inline-flex min-h-13 items-center gap-2 border-2 border-[#111210] bg-[#FFD000] px-8 py-3.5 font-mono text-xs font-black uppercase tracking-[0.16em] text-[#111210] transition hover:-translate-y-0.5 hover:bg-[#1A4BFF] hover:text-white"
                 >
+                  <span className="h-2 w-2 animate-ping rounded-full bg-[#00A859]" aria-hidden="true" />
                   Register Now <ArrowUpRight className="h-4 w-4" />
                 </a>
               ) : (
-                <p
+                <button
+                  type="button"
+                  disabled
                   data-registration-status={reg.effectiveStatus}
-                  className="font-display text-lg font-bold text-[#111210]"
+                  title="Unstop registration link will be connected here once open"
+                  className="btn-reg-flash inline-flex min-h-13 cursor-not-allowed items-center gap-2.5 border-2 border-[#111210] bg-[#FFD000] px-7 py-3.5 font-mono text-xs font-black uppercase tracking-[0.15em] text-[#111210]"
                 >
-                  Registration opens soon
-                </p>
+                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E6392E] opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#E6392E]" />
+                  </span>
+                  <Clock className="h-4 w-4 text-[#111210]" aria-hidden="true" />
+                  Registration Coming Soon
+                </button>
               )}
 
               <a
@@ -168,24 +207,54 @@ export function HeroSection({ event }: { event: EventConfig }) {
             </div>
 
             {googleCalendarUrl ? (
-              <div className="flex flex-wrap items-center gap-4">
-                <a
-                  href={googleCalendarUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold text-[#1A4BFF] underline underline-offset-4 transition hover:text-[#111210]"
-                >
-                  <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Google Calendar
-                </a>
+              <div ref={calendarMenuRef} className="relative">
                 <button
                   type="button"
-                  onClick={handleDownloadIcs}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-[#111210] underline underline-offset-4 transition hover:text-[#1A4BFF]"
+                  onClick={() => setCalendarOpen((prev) => !prev)}
+                  aria-expanded={calendarOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 border border-[#111210] bg-[#F6F3EC] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#111210] transition hover:bg-[#FFD000] hover:text-[#111210]"
                 >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Download .ics
+                  <CalendarPlus className="h-3.5 w-3.5 text-[#1A4BFF]" aria-hidden="true" />
+                  <span>Add to Calendar</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${calendarOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
                 </button>
+
+                {calendarOpen ? (
+                  <div
+                    role="menu"
+                    aria-label="Add to Calendar options"
+                    className="absolute left-0 top-full z-30 mt-1.5 min-w-[210px] border-2 border-[#111210] bg-[#F6F3EC] shadow-[4px_4px_0_0_#111210]"
+                  >
+                    <a
+                      role="menuitem"
+                      href={googleCalendarUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setCalendarOpen(false)}
+                      className="flex min-h-11 items-center gap-2.5 border-b border-[#111210]/15 px-4 py-2.5 font-mono text-xs font-semibold text-[#111210] transition hover:bg-[#FFD000] hover:text-[#111210]"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5 text-[#1A4BFF]" aria-hidden="true" />
+                      <span>Google Calendar</span>
+                      <ArrowUpRight className="ml-auto h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                    </a>
+                    <button
+                      role="menuitem"
+                      type="button"
+                      onClick={() => {
+                        handleDownloadIcs();
+                        setCalendarOpen(false);
+                      }}
+                      className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left font-mono text-xs font-semibold text-[#111210] transition hover:bg-[#FFD000] hover:text-[#111210]"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#00A859]" aria-hidden="true" />
+                      <span>Download .ics file</span>
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </motion.div>

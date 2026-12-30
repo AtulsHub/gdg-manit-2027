@@ -520,12 +520,23 @@ html[data-theme="dark"] .bg-\[\#1A4BFF\] {
   color: #ffffff !important;
 }
 
-/* Yellow #FFD000 with #141310 text */
+/* Yellow #FFD000 with #141310 text (including hover states on buttons & links) */
 html[data-theme="dark"] .bg-\[\#FFD000\],
-html[data-theme="dark"] .bg-\[\#FFD000\] *,
+html[data-theme="dark"] .bg-\[\#FFD000\] * {
+  color: #141310 !important;
+}
+
 html[data-theme="dark"] .hover\:bg-\[\#FFD000\]:hover,
-html[data-theme="dark"] .hover\:bg-\[\#FFD000\]:hover * {
-  color: var(--dm-bg) !important;
+html[data-theme="dark"] button.hover\:bg-\[\#FFD000\]:hover,
+html[data-theme="dark"] a.hover\:bg-\[\#FFD000\]:hover {
+  background-color: #ffd000 !important;
+  color: #141310 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#FFD000\]:hover *,
+html[data-theme="dark"] button.hover\:bg-\[\#FFD000\]:hover span,
+html[data-theme="dark"] a.hover\:bg-\[\#FFD000\]:hover span {
+  color: #141310 !important;
 }
 
 /* Green #2FC77A and Red #FF6B5E — dark #141310 text on solid blocks */
@@ -591,6 +602,70 @@ html[data-theme="dark"] .hero-orbit-core {
   background-color: #201e19;
   border: 2px solid #4a463c;
   color: #f2eee3;
+}
+
+/* Flashy registration CTA sheen + subtle pulse (GPU only, reduced-motion safe) */
+@keyframes reg-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  55%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+@keyframes reg-glow-pulse {
+  0%,
+  100% {
+    box-shadow: 5px 5px 0 0 #111210, 0 0 0 0 rgba(255, 208, 0, 0.55);
+  }
+  50% {
+    box-shadow: 5px 5px 0 0 #111210, 0 0 22px 4px rgba(255, 208, 0, 0.45);
+  }
+}
+
+.btn-reg-flash {
+  position: relative;
+  overflow: hidden;
+  animation: reg-glow-pulse 2.2s ease-in-out infinite;
+}
+
+.btn-reg-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  animation: reg-sheen 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .btn-reg-flash {
+  animation-name: reg-glow-pulse-dark;
+}
+
+@keyframes reg-glow-pulse-dark {
+  0%,
+  100% {
+    box-shadow: 5px 5px 0 0 #4a463c, 0 0 0 0 rgba(255, 208, 0, 0.45);
+  }
+  50% {
+    box-shadow: 5px 5px 0 0 #4a463c, 0 0 24px 6px rgba(255, 208, 0, 0.38);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-reg-flash,
+  .btn-reg-flash::after {
+    animation: none !important;
+  }
 }
 
 /* Dark theme stroke text */
