@@ -1,19 +1,19 @@
 import type { EventConfig } from "@/config/schema";
-import { Reveal } from "@/components/motion/Reveal";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 import {
   AgentRunActions,
   GOOGLE_MAPS_DIRECTIONS_URL,
 } from "@/components/venue/AgentRunActions";
 
-export function VenueContactSection({ event }: { event: EventConfig }) {
-  const venueName = event.venue.name ?? "LRC Building, MANIT Bhopal";
-  const venueAddress =
-    event.venue.address ??
-    "Energy Center Road, Maulana Azad National Institute of Technology, Bhopal, Madhya Pradesh 462003";
-  const directionsUrl = event.venue.mapUrl ?? GOOGLE_MAPS_DIRECTIONS_URL;
+const DEFAULT_COORDINATES = {
+  lat: 23.216644,
+  lng: 77.40933,
+};
 
-  const socialLinks = [
+/**
+ * Merged Venue & Organiser section.
+ */
+export function VenueContactSection({ event }: { event: EventConfig }) {
+  const socials = [
     event.contact.socials.instagram
       ? { label: "Instagram", href: event.contact.socials.instagram }
       : null,
@@ -28,71 +28,77 @@ export function VenueContactSection({ event }: { event: EventConfig }) {
       : null,
   ].filter((x): x is NonNullable<typeof x> => Boolean(x));
 
+  const venueName = event.venue.name ?? "LRC Building, MANIT Bhopal";
+  const venueAddress =
+    event.venue.address ??
+    "Energy Center Road, Maulana Azad National Institute of Technology, Bhopal, Madhya Pradesh 462003";
+  const directionsUrl = event.venue.mapUrl ?? GOOGLE_MAPS_DIRECTIONS_URL;
+  const coordinates = event.venue.coordinates ?? DEFAULT_COORDINATES;
+
   return (
     <section
       id="contact"
-      className="section-y relative border-t border-[var(--color-rule)]"
+      className="border-t border-[#111210]/15 bg-[#ECE7DC] py-16 text-[#111210] lg:py-20"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <Reveal>
-          <SectionHeader eyebrow="Venue & Organiser" title="Where & How to Reach Us" />
-        </Reveal>
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#00A859]">
+          06 — Venue &amp; Organiser
+        </p>
 
-        <div className="mt-14 grid gap-12 border-t border-[var(--color-rule)] pt-12 md:grid-cols-2 lg:gap-20">
+        <div className="mt-5 grid gap-8 border-t border-[#111210]/15 pt-8 md:grid-cols-2 md:gap-12">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-cyan-300/90">
-              Location
-            </p>
-            <p className="mt-4 font-display text-2xl font-medium text-slate-50">
+            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {venueName}
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+            </h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#262924]">
               {venueAddress}
             </p>
-            <p className="mt-2 font-mono text-xs text-slate-300">
+            <p className="mt-2 font-mono text-xs font-semibold text-[#3A3D36]">
               16 January 2027 · 12:00 PM to 4:00 PM IST
             </p>
-            <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
+            <p className="mt-1.5 text-sm text-[#3A3D36]">
               Hall not yet announced.
             </p>
 
-            <AgentRunActions directionsUrl={directionsUrl} />
+            <AgentRunActions
+              venueName={venueName}
+              venueAddress={venueAddress}
+              dateTimeLabel="16 January 2027, 12:00 PM to 4:00 PM IST"
+              directionsUrl={directionsUrl}
+              coordinates={coordinates}
+              mainGateCoordinates={event.venue.mainGateCoordinates ?? null}
+            />
           </div>
 
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-cyan-300/90">
-              Organiser
-            </p>
-            <p className="mt-4 font-display text-2xl font-medium text-slate-50">
+          <div className="md:border-l md:border-[#111210]/15 md:pl-12">
+            <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {event.communityName}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-6">
+            </h3>
+            <div className="mt-3 flex flex-wrap gap-6 text-sm">
               {event.contact.email ? (
                 <a
                   href={`mailto:${event.contact.email}`}
-                  className="link-underline min-h-11 text-sm font-medium text-slate-100 hover:text-cyan-300"
+                  className="link-sweep font-semibold text-[#111210]"
                 >
                   {event.contact.email}
                 </a>
-              ) : null}
-              {socialLinks.map((s) => (
+              ) : (
+                <span className="text-[#262924]">
+                  Official contact details are coming soon.
+                </span>
+              )}
+              {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link-underline min-h-11 text-sm text-[var(--color-text-secondary)] hover:text-white"
+                  className="link-sweep font-semibold text-[#1A4BFF]"
                 >
                   {s.label}
                 </a>
               ))}
             </div>
-            {socialLinks.length === 0 && !event.contact.email ? (
-              <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-                Official contact details are coming soon.
-              </p>
-            ) : null}
           </div>
         </div>
       </div>

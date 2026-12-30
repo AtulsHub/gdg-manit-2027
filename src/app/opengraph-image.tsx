@@ -19,38 +19,43 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background:
-            "radial-gradient(circle at 82% 20%, rgba(139,92,246,0.38), transparent 46%), radial-gradient(circle at 18% 82%, rgba(59,130,246,0.34), transparent 45%), #040711",
-          color: "#f8fafc",
+          background: "#F6F3EC",
+          color: "#111210",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <div style={{ width: 12, height: 12, borderRadius: 99, background: "#4285F4" }} />
-            <div style={{ width: 12, height: 12, borderRadius: 99, background: "#EA4335" }} />
-            <div style={{ width: 12, height: 12, borderRadius: 99, background: "#FBBC05" }} />
-            <div style={{ width: 12, height: 12, borderRadius: 99, background: "#34A853" }} />
+          <div style={{ display: "flex", gap: "8px" }}>
+            <div style={{ width: 14, height: 14, borderRadius: 99, background: "#1A4BFF" }} />
+            <div style={{ width: 14, height: 14, borderRadius: 99, background: "#E6392E" }} />
+            <div style={{ width: 14, height: 14, borderRadius: 99, background: "#FFD000" }} />
+            <div style={{ width: 14, height: 14, borderRadius: 99, background: "#00A859" }} />
           </div>
-          <span style={{ fontSize: 24, color: "#cbd5e1", letterSpacing: 1 }}>
+          <span style={{ fontSize: 24, fontWeight: 700, color: "#111210" }}>
             {eventConfig.communityName}
           </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: 960 }}>
-          <div
-            style={{
-              fontSize: 68,
-              fontWeight: 700,
-              lineHeight: 1.05,
-              letterSpacing: -2,
-              color: "#f8fafc",
-            }}
-          >
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div style={{ fontSize: 26, fontWeight: 700, color: "#1A4BFF", letterSpacing: 4 }}>
+            {eventConfig.subtitle}
+          </div>
+          <div style={{ fontSize: 108, fontWeight: 700, lineHeight: 0.95, letterSpacing: -4 }}>
             {eventConfig.title}
           </div>
-          <div style={{ fontSize: 30, color: "#93c5fd" }}>
-            {eventConfig.subtitle}
+          <div
+            style={{
+              display: "flex",
+              alignSelf: "flex-start",
+              background: "#FFD000",
+              color: "#111210",
+              padding: "10px 22px",
+              fontSize: 28,
+              fontWeight: 700,
+              letterSpacing: 2,
+            }}
+          >
+            {eventConfig.badgeText}
           </div>
         </div>
 
@@ -59,14 +64,15 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid rgba(148,163,184,0.22)",
-            paddingTop: "24px",
+            borderTop: "2px solid #111210",
+            paddingTop: "22px",
             fontSize: 22,
-            color: "#94a3b8",
+            fontWeight: 600,
+            color: "#262924",
           }}
         >
-          <span>{eventConfig.collegeName ?? "College Community Workshop"}</span>
-          <span>Hands-on • Live Demos • Autonomous Agents</span>
+          <span>Saturday, 16 January 2027 · 12:00 PM – 4:00 PM IST</span>
+          <span>MANIT Bhopal</span>
         </div>
       </div>
     ),

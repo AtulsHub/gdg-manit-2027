@@ -1,11 +1,11 @@
-import { speakersConfig } from "@/config";
-import { navigationConfig } from "@/config";
+import { navigationConfig, speakersConfig } from "@/config";
 import { getLiveCmsBundle } from "@/lib/cms-store";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Navbar } from "@/components/sections/Navbar";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { CountdownSection } from "@/components/sections/CountdownSection";
-import { LearningJourneySection } from "@/components/sections/LearningJourneySection";
+import { PromptToActionSection } from "@/components/sections/PromptToActionSection";
+import { EventActivitiesSection } from "@/components/sections/EventActivitiesSection";
 import { SpeakersSection } from "@/components/sections/SpeakersSection";
 import { ScheduleSection } from "@/components/sections/ScheduleSection";
 import { WhoShouldAttendSection } from "@/components/sections/WhoShouldAttendSection";
@@ -26,7 +26,8 @@ export default function HomePage() {
       <main id="main-content">
         <HeroSection event={cms.event} />
         <CountdownSection event={cms.event} />
-        <LearningJourneySection topics={cms.topics} />
+        <PromptToActionSection />
+        <EventActivitiesSection />
         <SpeakersSection speakers={speakersConfig} />
         <ScheduleSection items={cms.schedule} />
         <WhoShouldAttendSection prerequisites={cms.event.prerequisites} />

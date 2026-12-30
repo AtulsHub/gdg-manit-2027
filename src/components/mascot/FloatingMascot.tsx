@@ -50,27 +50,19 @@ const FORMS: Record<MascotForm, FormMeta> = {
 const FORM_ORDER: MascotForm[] = ["wave", "think", "coding", "jumping"];
 
 const SECTION_LINES: Array<{ id: string; text: string; form: MascotForm }> = [
-  { id: "top", text: "Hi there! Welcome to GENX 2027 — The Next Era of AI!", form: "wave" },
-  { id: "about", text: "Agents don't just chat — they reason & act!", form: "think" },
-  { id: "why-attend", text: "8 great reasons to build with us!", form: "jumping" },
-  { id: "journey", text: "12 modules — scroll sideways to explore!", form: "coding" },
-  { id: "experience", text: "Live demos + hands-on coding ahead!", form: "coding" },
-  { id: "projects", text: "Check out these cool agent build ideas!", form: "think" },
-  { id: "speakers", text: "Speaker lineup announcing soon!", form: "wave" },
-  { id: "schedule", text: "Timings are TBA — stay tuned!", form: "think" },
-  { id: "audience", text: "Beginners welcome! No AI experience needed.", form: "wave" },
-  { id: "prepare", text: "Bring your laptop — checklist TBA!", form: "coding" },
-  { id: "register", text: "Ready to build the future of AI?", form: "jumping" },
-  { id: "sponsors", text: "Community support makes it possible!", form: "jumping" },
-  { id: "faq", text: "Got questions? Click any FAQ!", form: "think" },
-  { id: "contact", text: "See you at GDG on Campus MANIT!", form: "wave" },
+  { id: "top", text: "Hi! Ready to meet an AI agent?", form: "wave" },
+  { id: "demo", text: "Watch me think it through!", form: "think" },
+  { id: "learn", text: "Four steps. One curious mind.", form: "coding" },
+  { id: "schedule", text: "Here's our plan for the day.", form: "think" },
+  { id: "audience", text: "Save the date: 16 January!", form: "jumping" },
+  { id: "contact", text: "See you at MANIT Bhopal!", form: "wave" },
 ];
 
 const CLICK_LINES: Record<MascotForm, string> = {
-  wave: "Hello World from GDG MANIT!",
-  think: "Hmm... what agent should we build first?",
-  coding: "Writing autonomous agent loops live!",
-  jumping: "Woohoo! Let's build the future of AI!",
+  wave: "Hi! Ready to meet an AI agent?",
+  think: "Watch me think it through!",
+  coding: "Four steps. One curious mind.",
+  jumping: "Save the date: 16 January!",
 };
 
 const DROP_LINES = [
@@ -101,14 +93,14 @@ export function FloatingMascot() {
     if (!el || window.innerWidth < 1024) return { x: 0, y: 0 };
     const rect = el.getBoundingClientRect();
     const margin = 24;
-    // Target spot: slightly higher up, cleanly beside "FUTURE" / above "AGENTIC AI"
-    const targetLeft = Math.round(window.innerWidth * 0.42);
-    const targetTop = Math.round(window.innerHeight * 0.09);
+    // Stay cleanly in the bottom-right corner on load so the hero graphic & buttons are never covered
+    const targetLeft = window.innerWidth - margin - rect.width;
+    const targetTop = window.innerHeight - margin - rect.height;
     const baseLeft = window.innerWidth - margin - rect.width;
     const baseTop = window.innerHeight - margin - rect.height;
     return {
-      x: Math.min(0, Math.max(-Math.max(0, baseLeft - margin), targetLeft - baseLeft)),
-      y: Math.min(0, Math.max(-Math.max(0, baseTop - margin), targetTop - baseTop)),
+      x: targetLeft - baseLeft,
+      y: targetTop - baseTop,
     };
   }, []);
 
@@ -176,7 +168,30 @@ export function FloatingMascot() {
   const [form, setForm] = useState<MascotForm>("wave");
   const [text, setText] = useState(SECTION_LINES[0]!.text);
   const [bubbleOpen, setBubbleOpen] = useState(true);
+  const [hidden, setHidden] = useState(false);
+  const [inFaqSection, setInFaqSection] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+
+  // On mobile (< 768px), start collapsed into a small corner button so it never covers text
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setHidden(true);
+    }
+  }, []);
+
+  // Keep mascot visible across FAQ and Venue sections as well
+  useEffect(() => {
+    setInFaqSection(false);
+  }, []);
+
+  // Auto-hide the speech bubble after 5 seconds so it never obstructs content
+  useEffect(() => {
+    if (!bubbleOpen) return;
+    const hideTimer = window.setTimeout(() => {
+      setBubbleOpen(false);
+    }, 5000);
+    return () => window.clearTimeout(hideTimer);
+  }, [bubbleOpen, text]);
   const [dropCount, setDropCount] = useState(0);
   const [morphKey, setMorphKey] = useState(0);
 
@@ -329,6 +344,23 @@ export function FloatingMascot() {
     }
   };
 
+  if (inFaqSection) {
+    return null;
+  }
+
+  if (hidden) {
+    return (
+      <button
+        type="button"
+        onClick={() => setHidden(false)}
+        aria-label="Show robot guide"
+        className="fixed right-3 bottom-3 z-40 inline-flex min-h-10 items-center gap-2 border-2 border-[#111210] bg-[#FFD000] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#111210] shadow-md transition hover:bg-[#111210] hover:text-[#FFD000] sm:right-5 sm:bottom-5"
+      >
+        Show Robot
+      </button>
+    );
+  }
+
   return (
     <motion.div
       ref={mascotBoxRef}
@@ -354,9 +386,23 @@ export function FloatingMascot() {
         }, 120);
       }}
       whileDrag={{ cursor: "grabbing" }}
-      className="fixed right-3 bottom-3 z-[100] flex cursor-grab flex-col items-end touch-none sm:right-6 sm:bottom-6"
+      className="fixed right-2 bottom-2 z-40 flex cursor-grab flex-col items-end touch-none sm:right-5 sm:bottom-5"
       aria-live="polite"
     >
+      {/* Tiny "Hide robot" option */}
+      <button
+        type="button"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          setHidden(true);
+        }}
+        aria-label="Hide robot"
+        className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#111210]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#F6F3EC] transition hover:bg-[#E6392E]"
+      >
+        <X className="h-2.5 w-2.5" aria-hidden="true" />
+        Hide
+      </button>
         {/* Speech Bubble */}
         <AnimatePresence mode="wait">
           {bubbleOpen ? (
@@ -398,42 +444,53 @@ export function FloatingMascot() {
           type="button"
           onClick={handleClick}
           aria-label={`GDG MANIT mascot (${meta.label} pose) — drag to move or click to morph`}
-          className="group relative flex h-24 w-24 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:h-32 sm:w-32 md:h-36 md:w-36"
+          className="group relative flex h-20 w-20 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A4BFF] sm:h-28 sm:w-28 md:h-32 md:w-32"
         >
+          {/* Soft floor oval shadow — zero rectangular box on light backgrounds */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 h-3 w-16 rounded-full bg-[#111210]/20 blur-[5px] sm:w-20"
+          />
+
           {/* Ambient dynamic glow tinted to current mascot pose */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-4 rounded-full blur-2xl transition-colors duration-500"
+            className="pointer-events-none absolute inset-4 rounded-full blur-xl opacity-55 transition-colors duration-500"
             style={{
               background: `radial-gradient(circle, ${meta.glow} 0%, transparent 72%)`,
             }}
           />
 
-          {/* Energy Morph Ring + Sparkle Burst triggered on every transformation */}
+          {/* Energy Morph Ring triggered on every transformation */}
           {!prefersReducedMotion && morphKey > 0 ? (
             <motion.span
               key={`ring-${morphKey}`}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-4 rounded-full border-2 border-cyan-300/75"
-              initial={{ scale: 0.45, opacity: 0.95 }}
-              animate={{ scale: 1.35, opacity: 0 }}
-              transition={{ duration: 0.62, ease: "easeOut" }}
+              className="pointer-events-none absolute inset-2 rounded-full border-[3px] border-[#1A4BFF]"
+              initial={{ scale: 0.45, opacity: 1 }}
+              animate={{ scale: 1.45, opacity: 0 }}
+              transition={{ duration: 0.65, ease: "easeOut" }}
             />
           ) : null}
 
+          {/* Vibrant high-contrast 8-ball burst visible on BOTH white & dark backgrounds */}
           {!prefersReducedMotion && morphKey > 0 ? (
             <motion.span
               key={`burst-${morphKey}`}
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
-              initial={{ opacity: 1, scale: 0.6, rotate: -18 }}
-              animate={{ opacity: 0, scale: 1.3, rotate: 18 }}
-              transition={{ duration: 0.68, ease: "easeOut" }}
+              initial={{ opacity: 1, scale: 0.55, rotate: -14 }}
+              animate={{ opacity: 0, scale: 1.48, rotate: 22 }}
+              transition={{ duration: 0.85, ease: "easeOut" }}
             >
-              <span className="absolute top-3 left-5 h-2.5 w-2.5 rounded-full bg-cyan-300" />
-              <span className="absolute top-6 right-3 h-2 w-2 rounded-full bg-yellow-300" />
-              <span className="absolute bottom-7 left-3 h-2 w-2 rounded-full bg-rose-400" />
-              <span className="absolute right-6 bottom-4 h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-white/80 bg-[#1A4BFF] shadow-[0_0_12px_#1A4BFF]" />
+              <span className="absolute top-2 right-0 h-3.5 w-3.5 rounded-full border border-[#111210]/30 bg-[#FFD000] shadow-[0_0_12px_#FFD000]" />
+              <span className="absolute top-1/2 -right-3 h-3 w-3 -translate-y-1/2 rounded-full border border-white/80 bg-[#E6392E] shadow-[0_0_12px_#E6392E]" />
+              <span className="absolute right-1 bottom-1 h-3.5 w-3.5 rounded-full border border-white/80 bg-[#00A859] shadow-[0_0_12px_#00A859]" />
+              <span className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border border-white/80 bg-[#7C3AED] shadow-[0_0_12px_#7C3AED]" />
+              <span className="absolute bottom-2 left-0 h-3.5 w-3.5 rounded-full border border-white/80 bg-[#EC4899] shadow-[0_0_12px_#EC4899]" />
+              <span className="absolute top-1/2 -left-3 h-3 w-3 -translate-y-1/2 rounded-full border border-[#111210]/30 bg-[#FFD000] shadow-[0_0_12px_#FFD000]" />
+              <span className="absolute top-2 left-1 h-3.5 w-3.5 rounded-full border border-white/80 bg-[#1A4BFF] shadow-[0_0_12px_#1A4BFF]" />
             </motion.span>
           ) : null}
 
@@ -482,7 +539,7 @@ export function FloatingMascot() {
                         clipPath:
                           "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 61%, 25% 61%, 30% 55%, 30% 35%, 0% 35%)",
                       }}
-                      className="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]"
+                      className="pointer-events-none h-full w-full select-none object-contain"
                     />
 
                     {/* Articulated REAL 3D waving hand rotating around its wrist joint */}
@@ -512,7 +569,7 @@ export function FloatingMascot() {
                           clipPath:
                             "polygon(0% 34%, 31% 34%, 31% 56%, 25% 62%, 0% 62%)",
                         }}
-                        className="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]"
+                        className="pointer-events-none h-full w-full select-none object-contain"
                       />
                     </motion.div>
 
@@ -548,7 +605,7 @@ export function FloatingMascot() {
                       priority
                       unoptimized
                       draggable={false}
-                      className="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]"
+                      className="pointer-events-none h-full w-full select-none object-contain"
                     />
 
                     {/* Pose-specific living FX */}

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { EventConfig, NavigationItem } from "@/config/schema";
 import { GoogleDots } from "@/components/ui/BrandIcons";
-import { RegisterButton } from "@/components/ui/RegisterButton";
 
 export function Footer({
   event,
@@ -13,79 +12,42 @@ export function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[var(--color-rule)] bg-[#02040a] py-16">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <a
-              href="#top"
-              className="inline-flex min-h-11 items-center gap-3 text-slate-100"
-              aria-label="Return to top"
-            >
-              <GoogleDots />
-              <span className="font-display text-sm font-semibold">
-                {event.communityName}
-              </span>
-            </a>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--color-text-muted)]">
-              {event.title} — {event.subtitle}.
+    <footer className="bg-[#111210] py-16 text-[#F6F3EC]">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
+        <div className="flex flex-col justify-between gap-10 border-b border-[#F6F3EC]/15 pb-12 lg:flex-row lg:items-end">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#FFD000]">
+              {event.subtitle}
             </p>
-            <p className="mt-3 max-w-sm text-xs leading-relaxed text-slate-500">
-              {event.legal.disclaimer}
+            <p className="mt-3 font-display text-5xl leading-none font-bold tracking-[-0.05em] sm:text-7xl">
+              GENX <span className="text-[#1A4BFF]">2027</span>
             </p>
           </div>
-
-          <div className="md:col-span-4">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-              Explore
-            </h2>
-            <ul className="mt-4 grid grid-cols-2 gap-y-1 text-sm">
-              {navigation.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={item.href}
-                    className="inline-flex min-h-11 items-center text-[var(--color-text-secondary)] transition hover:text-white"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a
-                  href="#contact"
-                  className="inline-flex min-h-11 items-center text-[var(--color-text-secondary)] transition hover:text-white"
-                >
-                  Contact
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-              Participate
-            </h2>
-            <div className="mt-4">
-              <RegisterButton event={event} size="sm" />
-            </div>
-          </div>
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-8 gap-y-2">
+            {navigation.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F6F3EC]/75 transition hover:text-[#FFD000]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[var(--color-rule)] pt-7 text-xs text-[var(--color-text-muted)] sm:flex-row sm:items-center">
-          <p>
-            © {year} {event.legal.copyrightHolder}. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center gap-7">
-            <Link
-              href="/code-of-conduct"
-              className="inline-flex min-h-11 items-center transition hover:text-slate-100"
-            >
+        <div className="mt-8 flex flex-col justify-between gap-4 text-xs text-[#F6F3EC]/60 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-3">
+            <GoogleDots />
+            <span>
+              © {year} {event.legal.copyrightHolder}. {event.legal.disclaimer}
+            </span>
+          </div>
+          <div className="flex gap-6">
+            <Link href="/code-of-conduct" className="hover:text-[#FFD000]">
               Code of Conduct
             </Link>
-            <Link
-              href="/privacy"
-              className="inline-flex min-h-11 items-center transition hover:text-slate-100"
-            >
+            <Link href="/privacy" className="hover:text-[#FFD000]">
               Privacy
             </Link>
           </div>
