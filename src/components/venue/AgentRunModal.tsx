@@ -21,6 +21,11 @@ import {
 import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { LngLatBoundsLike, Map as MapLibreMap, Marker } from "maplibre-gl";
 import {
+  create3DRobotController,
+  type AgentRun3DRobotController,
+} from "./agentRun3DLayer";
+import { AgentWelcomeGuide } from "./AgentWelcomeGuide";
+import {
   CAMPUS_CHECKPOINTS,
   type CampusCheckpoint,
 } from "@/config/checkpoints";
@@ -32,7 +37,14 @@ const ROUTE_ACTIVE_SOURCE_ID = "agent-run-active-source";
 const ROUTE_GLOW_LAYER_ID = "agent-run-glow-layer";
 const ROUTE_LINE_LAYER_ID = "agent-run-line-layer";
 const BUILDINGS_3D_LAYER_ID = "agent-run-buildings-3d";
+const BUILDINGS_3D_BAND1_LAYER_ID = "agent-run-buildings-3d-band1";
+const BUILDINGS_3D_BAND2_LAYER_ID = "agent-run-buildings-3d-band2";
+const BUILDINGS_3D_ROOF_LAYER_ID = "agent-run-buildings-3d-roof";
 const BUILDINGS_3D_HIGHLIGHT_LAYER_ID = "agent-run-buildings-3d-lrc";
+const SATELLITE_SOURCE_ID = "agent-run-satellite-source";
+const SATELLITE_LAYER_ID = "agent-run-satellite-layer";
+const ESRI_SATELLITE_TILES =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const MAX_DISTANCE_KM = 25;
 const CHECKPOINT_MATCH_METERS = 40;
 const ACT_DURATION_SECONDS = 10;
@@ -284,6 +296,7 @@ export function AgentRunModal({
   const cometMarkerRef = useRef<Marker | null>(null);
   const mascotMarkerRef = useRef<Marker | null>(null);
   const mascotImgRef = useRef<HTMLImageElement | null>(null);
+  const threeRobotRef = useRef<AgentRun3DRobotController | null>(null);
   const checkpointMarkersRef = useRef<Map<string, Marker>>(new Map());
   const checkpointElsRef = useRef<Map<string, HTMLElement>>(new Map());
   const venuePinInnerRef = useRef<HTMLDivElement | null>(null);
@@ -293,6 +306,7 @@ export function AgentRunModal({
   const followPausedRef = useRef(false);
   const smoothedBearingRef = useRef(0);
   const orbitBaseBearingRef = useRef(0);
+  const activeZoomRef = useRef(17.6);
   const mountedRef = useRef(true);
   const errorTimerRef = useRef<number | null>(null);
 
@@ -331,6 +345,45 @@ export function AgentRunModal({
   );
   const viewModeRef = useRef<"2d" | "3d">(viewMode);
 
+  const syncSatelliteLayer = useCallback((map: MapLibreMap) => {
+    if (!map.getSource(SATELLITE_SOURCE_ID)) {
+      map.addSource(SATELLITE_SOURCE_ID, {
+        type: "raster",
+        tiles: [ESRI_SATELLITE_TILES],
+        tileSize: 256,
+        attribution:
+          "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+      });
+    }
+
+    if (!map.getLayer(SATELLITE_LAYER_ID)) {
+      const layers = map.getStyle()?.layers ?? [];
+      // Place real satellite imagery beneath roads, labels, 3D buildings, and our glowing route.
+      const beforeId =
+        layers.find((l) => l.id === BUILDINGS_3D_LAYER_ID)?.id ??
+        layers.find((l) => l.id === ROUTE_DASH_LAYER_ID)?.id ??
+        layers.find((l) => l.type === "symbol")?.id;
+      map.addLayer(
+        {
+          id: SATELLITE_LAYER_ID,
+          type: "raster",
+          source: SATELLITE_SOURCE_ID,
+          paint: {
+            "raster-opacity": 0.96,
+          },
+        },
+        beforeId,
+      );
+    } else {
+      map.setLayoutProperty(SATELLITE_LAYER_ID, "visibility", "visible");
+    }
+
+    // Softly lower 3D building opacity so real rooftop imagery shows through cleanly.
+    if (map.getLayer(BUILDINGS_3D_LAYER_ID)) {
+      map.setPaintProperty(BUILDINGS_3D_LAYER_ID, "fill-extrusion-opacity", 0.45);
+    }
+  }, []);
+
   useEffect(() => {
     viewModeRef.current = viewMode;
   }, [viewMode]);
@@ -356,14 +409,113 @@ export function AgentRunModal({
         layers.find((l) => l.type === "symbol")?.id;
 
       if (!enabled) {
-        if (map.getLayer(BUILDINGS_3D_HIGHLIGHT_LAYER_ID)) {
-          map.setLayoutProperty(BUILDINGS_3D_HIGHLIGHT_LAYER_ID, "visibility", "none");
-        }
-        if (map.getLayer(BUILDINGS_3D_LAYER_ID)) {
-          map.setLayoutProperty(BUILDINGS_3D_LAYER_ID, "visibility", "none");
+        for (const id of [
+          BUILDINGS_3D_HIGHLIGHT_LAYER_ID,
+          BUILDINGS_3D_ROOF_LAYER_ID,
+          BUILDINGS_3D_BAND1_LAYER_ID,
+          BUILDINGS_3D_BAND2_LAYER_ID,
+          BUILDINGS_3D_LAYER_ID,
+        ]) {
+          if (map.getLayer(id)) {
+            map.setLayoutProperty(id, "visibility", "none");
+          }
         }
         return;
       }
+
+      // Atmosphere & golden-hour directional sunlight (native MapLibre GL JS v6)
+      try {
+        map.setLight({
+          anchor: "viewport",
+          color: "#FFF6E5",
+          intensity: 0.65,
+          position: [1.4, 210, 38],
+        });
+        map.setSky({
+          "sky-color": "#BFD9F8",
+          "horizon-color": "#F6EFE2",
+          "fog-color": "#ECE6D8",
+          "fog-ground-blend": 0.45,
+          "horizon-fog-blend": 0.65,
+          "sky-horizon-blend": 0.55,
+          "atmosphere-blend": 0.5,
+        });
+      } catch {
+        // Ignore gracefully if older WebGL driver rejects sky uniforms.
+      }
+
+      // Deterministic 6-bucket seed per real building polygon for colour, height & roofline variety
+      const buildingSeed = [
+        "%",
+        [
+          "round",
+          [
+            "abs",
+            [
+              "+",
+              ["to-number", ["coalesce", ["id"], 0]],
+              ["*", ["to-number", ["coalesce", ["get", "render_height"], 9]], 3],
+              ["*", ["to-number", ["coalesce", ["get", "render_min_height"], 0]], 7],
+            ],
+          ],
+        ],
+        6,
+      ];
+
+      // Varied architectural skyline heights (real height scaled + per-building tier variation)
+      const baseMappedHeight = [
+        "*",
+        ["coalesce", ["get", "render_height"], ["get", "height"], 8],
+        2.2,
+      ];
+
+      const tierBoostExpr = [
+        "match",
+        buildingSeed,
+        0,
+        0,
+        1,
+        8,
+        2,
+        16,
+        3,
+        4,
+        4,
+        12,
+        5,
+        22,
+        6,
+      ];
+
+      const tallHeightExpr = [
+        "+",
+        ["max", 12, baseMappedHeight],
+        tierBoostExpr,
+      ] as unknown as number;
+
+      const roofBaseExpr = tallHeightExpr;
+      const roofTopExpr = [
+        "+",
+        ["max", 12, baseMappedHeight],
+        tierBoostExpr,
+        [
+          "match",
+          buildingSeed,
+          0,
+          1.4,
+          1,
+          2.8,
+          2,
+          2.2,
+          3,
+          1.6,
+          4,
+          3.2,
+          5,
+          3.8,
+          2.0,
+        ],
+      ] as unknown as number;
 
       if (!map.getLayer(BUILDINGS_3D_LAYER_ID)) {
         map.addLayer(
@@ -374,36 +526,32 @@ export function AgentRunModal({
             "source-layer": sourceLayer,
             minzoom: 14,
             paint: {
-              // Varied GDG-harmonised architectural colours with darker vertical gradient shading.
+              // Vibrant GDG-harmonised 6-colour architectural facade palette
               "fill-extrusion-color": [
                 "match",
-                ["%", ["to-number", ["coalesce", ["id"], 0]], 5],
+                buildingSeed,
                 0,
-                "#ECE7DC",
+                "#F3EEE4",
                 1,
-                "#AFC3FF",
+                "#9BB6FF",
                 2,
-                "#FFE899",
+                "#FFE169",
                 3,
-                "#A6E2C5",
+                "#8FE0B7",
                 4,
-                "#F6B7B1",
-                "#E5DFD2",
-              ],
-              "fill-extrusion-height": [
-                "coalesce",
-                ["get", "render_height"],
-                ["get", "height"],
-                8,
-              ],
+                "#F7A8A0",
+                5,
+                "#CBD5E1",
+                "#ECE7DC",
+              ] as unknown as string,
+              "fill-extrusion-height": tallHeightExpr,
               "fill-extrusion-base": [
                 "coalesce",
                 ["get", "render_min_height"],
                 ["get", "min_height"],
                 0,
               ],
-              // Slightly translucent so the route and mascot remain visible behind buildings.
-              "fill-extrusion-opacity": 0.78,
+              "fill-extrusion-opacity": 0.92,
               "fill-extrusion-vertical-gradient": true,
             },
           },
@@ -411,6 +559,95 @@ export function AgentRunModal({
         );
       } else {
         map.setLayoutProperty(BUILDINGS_3D_LAYER_ID, "visibility", "visible");
+      }
+
+      // Subtle multi-story architectural floor/window bands for realistic depth
+      const band1Base = ["*", tallHeightExpr, 0.34] as unknown as number;
+      const band1Top = ["+", ["*", tallHeightExpr, 0.34], 1.2] as unknown as number;
+      const band2Base = ["*", tallHeightExpr, 0.68] as unknown as number;
+      const band2Top = ["+", ["*", tallHeightExpr, 0.68], 1.2] as unknown as number;
+
+      if (!map.getLayer(BUILDINGS_3D_BAND1_LAYER_ID)) {
+        map.addLayer(
+          {
+            id: BUILDINGS_3D_BAND1_LAYER_ID,
+            type: "fill-extrusion",
+            source: sourceName,
+            "source-layer": sourceLayer,
+            minzoom: 15,
+            paint: {
+              "fill-extrusion-color": "#1E293B",
+              "fill-extrusion-base": band1Base,
+              "fill-extrusion-height": band1Top,
+              "fill-extrusion-opacity": 0.28,
+              "fill-extrusion-vertical-gradient": false,
+            },
+          },
+          beforeId,
+        );
+      } else {
+        map.setLayoutProperty(BUILDINGS_3D_BAND1_LAYER_ID, "visibility", "visible");
+      }
+
+      if (!map.getLayer(BUILDINGS_3D_BAND2_LAYER_ID)) {
+        map.addLayer(
+          {
+            id: BUILDINGS_3D_BAND2_LAYER_ID,
+            type: "fill-extrusion",
+            source: sourceName,
+            "source-layer": sourceLayer,
+            minzoom: 15,
+            paint: {
+              "fill-extrusion-color": "#1E293B",
+              "fill-extrusion-base": band2Base,
+              "fill-extrusion-height": band2Top,
+              "fill-extrusion-opacity": 0.28,
+              "fill-extrusion-vertical-gradient": false,
+            },
+          },
+          beforeId,
+        );
+      } else {
+        map.setLayoutProperty(BUILDINGS_3D_BAND2_LAYER_ID, "visibility", "visible");
+      }
+
+      // Contrasting rooftop cap / crown layer for crisp architectural silhouette variation
+      if (!map.getLayer(BUILDINGS_3D_ROOF_LAYER_ID)) {
+        map.addLayer(
+          {
+            id: BUILDINGS_3D_ROOF_LAYER_ID,
+            type: "fill-extrusion",
+            source: sourceName,
+            "source-layer": sourceLayer,
+            minzoom: 14,
+            paint: {
+              "fill-extrusion-color": [
+                "match",
+                buildingSeed,
+                0,
+                "#57534E",
+                1,
+                "#1A4BFF",
+                2,
+                "#B45309",
+                3,
+                "#007A41",
+                4,
+                "#C53028",
+                5,
+                "#334155",
+                "#3A3D36",
+              ] as unknown as string,
+              "fill-extrusion-base": roofBaseExpr,
+              "fill-extrusion-height": roofTopExpr,
+              "fill-extrusion-opacity": 0.9,
+              "fill-extrusion-vertical-gradient": false,
+            },
+          },
+          beforeId,
+        );
+      } else {
+        map.setLayoutProperty(BUILDINGS_3D_ROOF_LAYER_ID, "visibility", "visible");
       }
 
       // Only highlight the LRC building if a real OpenFreeMap polygon exists at its coordinates.
@@ -431,12 +668,7 @@ export function AgentRunModal({
               filter: ["==", ["id"], match.id],
               paint: {
                 "fill-extrusion-color": "#1A4BFF",
-                "fill-extrusion-height": [
-                  "coalesce",
-                  ["get", "render_height"],
-                  ["get", "height"],
-                  12,
-                ],
+                "fill-extrusion-height": roofTopExpr,
                 "fill-extrusion-base": [
                   "coalesce",
                   ["get", "render_min_height"],
@@ -465,6 +697,11 @@ export function AgentRunModal({
       const map = mapRef.current;
       if (map && map.isStyleLoaded()) {
         sync3DBuildings(map, next === "3d");
+        threeRobotRef.current?.setVisible(next === "3d");
+        if (mascotImgRef.current) {
+          mascotImgRef.current.style.display =
+            next === "3d" && threeRobotRef.current ? "none" : "block";
+        }
         map.easeTo({
           pitch: next === "3d" ? 60 : 0,
           bearing: next === "3d" ? map.getBearing() : 0,
@@ -486,6 +723,10 @@ export function AgentRunModal({
   const clearDynamicMarkers = useCallback(() => {
     cometMarkerRef.current?.remove();
     cometMarkerRef.current = null;
+    if (threeRobotRef.current) {
+      threeRobotRef.current.dispose();
+      threeRobotRef.current = null;
+    }
     mascotMarkerRef.current?.remove();
     mascotMarkerRef.current = null;
     mascotImgRef.current = null;
@@ -668,7 +909,7 @@ export function AgentRunModal({
   );
 
   const ensureRunnerMarkers = useCallback(
-    (startCoord: [number, number], travelMode: TravelMode) => {
+    (startCoord: [number, number]) => {
       const map = mapRef.current;
       const maplibre = mapLibreRef.current;
       if (!map || !maplibre) return;
@@ -685,65 +926,47 @@ export function AgentRunModal({
         cometMarkerRef.current.setLngLat(startCoord);
       }
 
-      // Always rebuild mascot marker when mode changes so Drive shows the car under the mascot.
-      if (mascotMarkerRef.current) {
-        mascotMarkerRef.current.remove();
-        mascotMarkerRef.current = null;
-        mascotImgRef.current = null;
+      if (!mascotMarkerRef.current) {
+        const wrap = document.createElement("div");
+        wrap.className = "pointer-events-none flex select-none flex-col items-center";
+
+        // 3D articulated Three.js robot (used in 3D mode, normal motion)
+        if (!prefersReducedMotion()) {
+          try {
+            const robotCtrl = create3DRobotController();
+            robotCtrl.setVisible(viewModeRef.current === "3d");
+            wrap.appendChild(robotCtrl.element);
+            threeRobotRef.current = robotCtrl;
+          } catch (err) {
+            console.error("[AgentRun3D] Could not create 3D robot canvas:", err);
+          }
+        }
+
+        // Flat 2D mascot fallback (used in 2D mode / reduced motion)
+        const img = document.createElement("img");
+        img.src = "/mascot/gdg-mascot.png?v=2";
+        img.alt = "GDG workshop mascot";
+        img.width = 46;
+        img.height = 46;
+        img.className =
+          "h-[46px] w-[46px] object-contain drop-shadow-[0_4px_8px_rgba(17,18,16,0.28)]";
+        img.style.transformOrigin = "bottom center";
+        img.style.display =
+          viewModeRef.current === "3d" && threeRobotRef.current ? "none" : "block";
+        wrap.appendChild(img);
+        mascotImgRef.current = img;
+
+        // Offset strictly above the yellow comet head so the head & route stay visible.
+        mascotMarkerRef.current = new maplibre.Marker({
+          element: wrap,
+          anchor: "bottom",
+          offset: [0, -10],
+        })
+          .setLngLat(startCoord)
+          .addTo(map);
+      } else {
+        mascotMarkerRef.current.setLngLat(startCoord);
       }
-
-      const wrap = document.createElement("div");
-      wrap.className = "pointer-events-none flex select-none flex-col items-center";
-
-      const img = document.createElement("img");
-      img.src = "/mascot/gdg-mascot.png?v=2";
-      img.alt =
-        travelMode === "drive"
-          ? "GDG workshop mascot riding on a car"
-          : "GDG workshop mascot";
-      img.width = travelMode === "drive" ? 40 : 46;
-      img.height = travelMode === "drive" ? 40 : 46;
-      img.className =
-        travelMode === "drive"
-          ? "relative z-10 -mb-2.5 h-[40px] w-[40px] object-contain drop-shadow-[0_4px_8px_rgba(17,18,16,0.28)]"
-          : "h-[46px] w-[46px] object-contain drop-shadow-[0_4px_8px_rgba(17,18,16,0.28)]";
-      img.style.transformOrigin = "bottom center";
-      wrap.appendChild(img);
-      mascotImgRef.current = img;
-
-      if (travelMode === "drive") {
-        // 3D-isometric GDG-styled Cobalt/Marigold car directly underneath the mascot.
-        const car = document.createElement("div");
-        car.className = "relative z-0 flex flex-col items-center";
-        car.innerHTML =
-          '<svg width="60" height="38" viewBox="0 0 60 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-          '<ellipse cx="30" cy="33" rx="25" ry="4.5" fill="rgba(17,18,16,0.28)"/>' +
-          '<path d="M8 20L24 12L52 19L36 28L8 20Z" fill="#0F2FA8" stroke="#111210" stroke-width="1.6" stroke-linejoin="round"/>' +
-          '<path d="M8 20V25.5L36 33.5V28L8 20Z" fill="#1A4BFF" stroke="#111210" stroke-width="1.6" stroke-linejoin="round"/>' +
-          '<path d="M36 28V33.5L52 24.5V19L36 28Z" fill="#0B227A" stroke="#111210" stroke-width="1.6" stroke-linejoin="round"/>' +
-          '<path d="M16 17L24 8.5L40 12.5L32 21L16 17Z" fill="#4D74FF" stroke="#111210" stroke-width="1.6" stroke-linejoin="round"/>' +
-          '<path d="M16 17L32 21L32 23.5L16 19.5V17Z" fill="#AFC3FF" stroke="#111210" stroke-width="1.2" stroke-linejoin="round"/>' +
-          '<path d="M32 21L40 12.5L44 17.5L36 24.5L32 21Z" fill="#DCE6FF" stroke="#111210" stroke-width="1.4" stroke-linejoin="round"/>' +
-          '<path d="M24 8.5L40 12.5L34 10.5L22 8.5Z" fill="#7EA0FF"/>' +
-          '<circle cx="17" cy="27.5" r="4.2" fill="#111210" stroke="#F6F3EC" stroke-width="1.3"/>' +
-          '<circle cx="17" cy="27.5" r="1.6" fill="#FFD000"/>' +
-          '<circle cx="31" cy="31.5" r="4.2" fill="#111210" stroke="#F6F3EC" stroke-width="1.3"/>' +
-          '<circle cx="31" cy="31.5" r="1.6" fill="#FFD000"/>' +
-          '<circle cx="47" cy="24.5" r="3.2" fill="#111210" stroke="#F6F3EC" stroke-width="1.1"/>' +
-          '<ellipse cx="48.5" cy="21.5" rx="2.4" ry="1.4" fill="#FFD000" stroke="#111210" stroke-width="0.9"/>' +
-          '<ellipse cx="10.2" cy="22.8" rx="1.8" ry="1.2" fill="#E6392E" stroke="#111210" stroke-width="0.8"/>' +
-          "</svg>";
-        wrap.appendChild(car);
-      }
-
-      // Offset strictly above the yellow comet head so the head & route stay visible.
-      mascotMarkerRef.current = new maplibre.Marker({
-        element: wrap,
-        anchor: "bottom",
-        offset: [0, -18],
-      })
-        .setLngLat(startCoord)
-        .addTo(map);
     },
     [],
   );
@@ -864,7 +1087,7 @@ export function AgentRunModal({
         setTypedLength(TASK_TEXT.length);
         setRemainingMeters(0);
         setShowArrivalCard(true);
-        ensureRunnerMarkers(lastCoord, route.mode);
+        ensureRunnerMarkers(lastCoord);
         map.fitBounds(routeBounds, {
           padding: getMapPadding(true),
           duration: 0,
@@ -873,7 +1096,7 @@ export function AgentRunModal({
         return;
       }
 
-      ensureRunnerMarkers(firstCoord, route.mode);
+      ensureRunnerMarkers(firstCoord);
       setCurrentStage("understand");
       setTypedLength(0);
       setRemainingMeters(route.distanceMeters);
@@ -914,8 +1137,8 @@ export function AgentRunModal({
             });
             map.flyTo({
               center: firstCoord,
-              zoom: 15.6,
-              pitch: 35,
+              zoom: 17.3,
+              pitch: 55,
               duration: 1500,
               essential: true,
             });
@@ -966,22 +1189,34 @@ export function AgentRunModal({
         });
         const currLngLat = currPt.geometry.coordinates as [number, number];
 
-        // Update comet head & upright mascot offset above it.
-        cometMarkerRef.current?.setLngLat(currLngLat);
-        mascotMarkerRef.current?.setLngLat(currLngLat);
+      // Update comet head & mascot (3D Three.js robot in 3D mode, 2D sticker in 2D mode).
+      cometMarkerRef.current?.setLngLat(currLngLat);
+      mascotMarkerRef.current?.setLngLat(currLngLat);
 
-        // Smoothed Turf bearing + gentle lean into turns (clamped ±10deg).
-        if (distKm < totalKm - 0.005) {
-          const rawBearing = bearing(currPt, lookAheadPt);
-          const delta = normalizeAngleDelta(smoothedBearingRef.current, rawBearing);
-          smoothedBearingRef.current += delta * 0.14;
-          if (mascotImgRef.current) {
-            const lean = Math.max(-10, Math.min(10, delta * 0.35));
-            mascotImgRef.current.style.transform = `rotate(${lean.toFixed(2)}deg)`;
-          }
-        } else if (mascotImgRef.current) {
-          mascotImgRef.current.style.transform = "rotate(0deg)";
+      let leanVal = 0;
+      // Smoothed Turf bearing + gentle lean into turns (clamped ±10deg).
+      if (distKm < totalKm - 0.005) {
+        const rawBearing = bearing(currPt, lookAheadPt);
+        const delta = normalizeAngleDelta(smoothedBearingRef.current, rawBearing);
+        smoothedBearingRef.current += delta * 0.14;
+        leanVal = Math.max(-10, Math.min(10, delta * 0.35));
+        if (mascotImgRef.current) {
+          mascotImgRef.current.style.transform = `rotate(${leanVal.toFixed(2)}deg)`;
         }
+      } else if (mascotImgRef.current) {
+        mascotImgRef.current.style.transform = "rotate(0deg)";
+      }
+
+      if (threeRobotRef.current) {
+        threeRobotRef.current.setVisible(viewModeRef.current === "3d");
+        threeRobotRef.current.updateState({
+          isMoving: distKm < totalKm - 0.005,
+          headingDeg: smoothedBearingRef.current,
+          cameraBearingDeg: map.getBearing(),
+          leanDeg: leanVal,
+          hop: 0,
+        });
+      }
 
         // Draw glowing cobalt line with short yellow comet tail via line-gradient.
         if (map.getLayer(ROUTE_LINE_LAYER_ID)) {
@@ -993,13 +1228,13 @@ export function AgentRunModal({
         // Live remaining-distance countdown from real route distance.
         setRemainingMeters(Math.max(0, route.distanceMeters * (1 - p)));
 
-        // Camera follows tilted ~60 degrees in 3D mode (0 in 2D) without overriding user zoom.
+        // Camera follows closely at activeZoomRef (user scroll/pinch zoom updates it cleanly).
         if (!followPausedRef.current) {
           const is3D = viewModeRef.current === "3d";
           map.jumpTo({
             center: currLngLat,
-            zoom: map.getZoom(),
-            pitch: is3D ? 60 : 0,
+            zoom: activeZoomRef.current,
+            pitch: is3D ? 62 : 0,
             bearing: is3D ? smoothedBearingRef.current : 0,
           });
         }
@@ -1017,6 +1252,8 @@ export function AgentRunModal({
           if (map.getLayer(ROUTE_DASH_LAYER_ID)) {
             map.setPaintProperty(ROUTE_DASH_LAYER_ID, "line-opacity", 0.18);
           }
+          // Snap straight into close-up follow zoom (17.6) so updateActFrame never cancels an easeTo.
+          activeZoomRef.current = 17.6;
         },
         [],
         "act",
@@ -1040,6 +1277,11 @@ export function AgentRunModal({
           if (mascotImgRef.current) {
             mascotImgRef.current.style.transform = "translateY(-6px) rotate(-6deg)";
           }
+          threeRobotRef.current?.updateState({
+            isMoving: false,
+            hop: 0.35,
+            leanDeg: -6,
+          });
         })
           .to({}, { duration: CHECKPOINT_PAUSE_SECONDS })
           .call(() => {
@@ -1081,6 +1323,13 @@ export function AgentRunModal({
           }
           cometMarkerRef.current?.setLngLat(lastCoord);
           mascotMarkerRef.current?.setLngLat(lastCoord);
+          if (threeRobotRef.current) {
+            threeRobotRef.current.updateState({
+              isMoving: false,
+              hop: 0,
+              leanDeg: 0,
+            });
+          }
           triggerVenueEffects(false);
           setShowArrivalCard(true);
         })
@@ -1568,10 +1817,15 @@ export function AgentRunModal({
           "top-right",
         );
 
-        // Dragging the map pauses camera follow; Recenter resumes it.
+        // Dragging the map pauses camera follow; manual zoom updates activeZoomRef cleanly.
         map.on("dragstart", () => {
           followPausedRef.current = true;
           setFollowPaused(true);
+        });
+        map.on("zoom", (e) => {
+          if (e.originalEvent) {
+            activeZoomRef.current = map.getZoom();
+          }
         });
 
         // Venue pin with bounce wrapper & ripple rings.
@@ -1616,6 +1870,9 @@ export function AgentRunModal({
           }
           map.setPadding(getMapPadding(false));
           sync3DBuildings(map, !prefersReducedMotion() && viewModeRef.current === "3d");
+          map.setPadding(getMapPadding(false));
+          sync3DBuildings(map, !prefersReducedMotion() && viewModeRef.current === "3d");
+          syncSatelliteLayer(map);
           if (!prefersReducedMotion() && viewModeRef.current === "3d") {
             map.easeTo({ pitch: 50, duration: 500 });
           }
@@ -1661,13 +1918,17 @@ export function AgentRunModal({
       originMarkerRef.current?.remove();
       originMarkerRef.current = null;
       clearDynamicMarkers();
+      if (threeRobotRef.current) {
+        threeRobotRef.current.dispose();
+        threeRobotRef.current = null;
+      }
       venuePinInnerRef.current = null;
       rippleOneRef.current = null;
       rippleTwoRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [clearDynamicMarkers, coordinates.lat, coordinates.lng, killTimeline, sync3DBuildings, venueName]);
+  }, [clearDynamicMarkers, coordinates.lat, coordinates.lng, killTimeline, sync3DBuildings, syncSatelliteLayer, venueName]);
 
   const isBusy = locating || geocoding || routing;
   const routeStoppedShort =
@@ -1933,6 +2194,11 @@ export function AgentRunModal({
               </a>
             </div>
           </div>
+        ) : null}
+
+        {/* Welcome 3D waving robot pointing to the location picker before a start is chosen */}
+        {mapState !== "error" && !storyActive && !originLabel ? (
+          <AgentWelcomeGuide />
         ) : null}
 
         {/* Start Picker bottom sheet / left rail (collapses while route plays) */}
